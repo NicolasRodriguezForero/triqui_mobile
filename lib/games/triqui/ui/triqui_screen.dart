@@ -1,17 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // Para HapticFeedback
+import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:provider/provider.dart';
 
-import '../../../app/theme/theme_provider.dart';
+import '../../../app/theme/colores.dart';
 import '../../../core/ads/ad_helper.dart';
+import '../../../core/ads/frecuencia_intersticial.dart';
 import '../../../core/audio/sound_helper.dart';
+import '../../../core/progreso/progreso_diario.dart';
 import '../../../core/storage/game_stats.dart';
+import '../../../shared/widgets/hoja_resultado.dart';
+import '../logica/triqui_ia.dart';
 import '../logica/triqui_logica.dart';
+import 'tablero_triqui.dart';
 
-// Pantalla de partida de Triqui (2 jugadores en el mismo dispositivo)
+enum ModoTriqui { contraIa, dosJugadores }
+
+// Pantalla de partida de Triqui: 1 vs 1 en el mismo teléfono o contra la IA.
+// En modo IA la persona juega con X y la IA con O.
 class TriquiScreen extends StatefulWidget {
   const TriquiScreen({super.key});
 
@@ -19,65 +26,255 @@ class TriquiScreen extends StatefulWidget {
   State<TriquiScreen> createState() => _TriquiScreenState();
 }
 
-class _TriquiScreenState extends State<TriquiScreen>
-    with SingleTickerProviderStateMixin {
+class _TriquiScreenState extends State<TriquiScreen> {
+  static const _humano = 'X';
+  static const _maquina = 'O';
+
   final TriquiLogica _logica = TriquiLogica();
+  final TriquiIA _ia = TriquiIA();
 
-  // Banner Ad
+  ModoTriqui _modo = ModoTriqui.contraIa;
+  Dificultad _dificultad = Dificultad.normal;
+  String _empieza = 'X';
+
+  // Marcador de esta sesión
+  final Map<String, int> _puntos = {'X': 0, 'O': 0};
+  int _empates = 0;
+
+  bool _iaPensando = false;
+  Timer? _temporizadorIa;
+  Timer? _temporizadorFin;
+  EstadoProgreso _progreso = const EstadoProgreso();
+
   BannerAd? _bannerAd;
-  bool _isBannerAdLoaded = false;
+  bool _bannerCargado = false;
+  InterstitialAd? _intersticial;
+  VoidCallback? _alCerrarIntersticial;
 
-  // Interstitial Ad
-  InterstitialAd? _interstitialAd;
-  bool _isInterstitialAdLoaded = false;
-
-  // Espera entre el final de la partida y el anuncio; se cancela al reiniciar
-  Timer? _temporizadorAnuncio;
-
-  // Mostrar botones después del juego
-  bool _mostrarBotonesFinales = false;
-
-  // Animación de la línea ganadora
-  late final AnimationController _animationController;
-  late final Animation<double> _lineAnimation;
+  bool get _contraIa => _modo == ModoTriqui.contraIa;
+  bool get _terminada => _logica.estado != EstadoPartida.enCurso;
 
   @override
   void initState() {
     super.initState();
-    _loadBannerAd();
-    _loadInterstitialAd();
-
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 500),
-      vsync: this,
-    );
-    _lineAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-  }
-
-  String get _mensaje {
-    switch (_logica.estado) {
-      case EstadoPartida.victoria:
-        return '¡Jugador ${_logica.ganador} gana!';
-      case EstadoPartida.empate:
-        return '¡Empate!';
-      case EstadoPartida.enCurso:
-        return 'Turno: ${_logica.jugadorActual}';
+    if (AdHelper.disponibles) {
+      _cargarBanner();
+      _cargarIntersticial();
     }
   }
 
-  void _loadBannerAd() {
+  @override
+  void dispose() {
+    _temporizadorIa?.cancel();
+    _temporizadorFin?.cancel();
+    _bannerAd?.dispose();
+    _intersticial?.dispose();
+    super.dispose();
+  }
+
+  // ---------- Partida ----------
+
+  void _tocarCasilla(int indice) {
+    if (_iaPensando || _terminada) return;
+    if (_contraIa && _logica.jugadorActual != _humano) return;
+    _jugar(indice);
+  }
+
+  void _jugar(int indice) {
+    if (!_logica.jugar(indice)) return;
+    HapticFeedback.lightImpact();
+    SoundHelper.playClick();
+    setState(() {});
+
+    if (_terminada) {
+      _terminarPartida();
+    } else if (_contraIa && _logica.jugadorActual == _maquina) {
+      _turnoIa();
+    }
+  }
+
+  void _turnoIa() {
+    setState(() => _iaPensando = true);
+    _temporizadorIa?.cancel();
+    _temporizadorIa = Timer(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      final indice =
+          _ia.elegirJugada(_logica.tablero, _maquina, _dificultad);
+      setState(() => _iaPensando = false);
+      _jugar(indice);
+    });
+  }
+
+  void _deshacer() {
+    if (!_logica.puedeDeshacer || _iaPensando) return;
+    _logica.deshacer();
+    if (_contraIa && _logica.jugadorActual == _maquina) {
+      // Deshacer también la jugada de la IA para volver al turno de la persona
+      if (_logica.puedeDeshacer) {
+        _logica.deshacer();
+      } else {
+        setState(() {});
+        _turnoIa();
+        return;
+      }
+    }
+    HapticFeedback.selectionClick();
+    setState(() {});
+  }
+
+  void _nuevaPartida({required bool alternarInicio}) {
+    _temporizadorIa?.cancel();
+    _temporizadorFin?.cancel();
+    if (alternarInicio) _empieza = TriquiLogica.rival(_empieza);
+    setState(() {
+      _logica.reiniciar(empieza: _empieza);
+      _iaPensando = false;
+    });
+    if (_contraIa && _empieza == _maquina) _turnoIa();
+  }
+
+  void _cambiarModo(ModoTriqui modo) {
+    if (modo == _modo) return;
+    _modo = modo;
+    _reiniciarMarcador();
+  }
+
+  void _cambiarDificultad(Dificultad dificultad) {
+    if (dificultad == _dificultad) return;
+    _dificultad = dificultad;
+    _reiniciarMarcador();
+  }
+
+  void _reiniciarMarcador() {
+    _puntos.updateAll((_, __) => 0);
+    _empates = 0;
+    _empieza = 'X';
+    _nuevaPartida(alternarInicio: false);
+  }
+
+  Future<void> _terminarPartida() async {
+    final ganador = _logica.ganador;
+
+    if (ganador != null) {
+      HapticFeedback.heavyImpact();
+      SoundHelper.playVictory();
+      _puntos[ganador] = _puntos[ganador]! + 1;
+    } else {
+      HapticFeedback.mediumImpact();
+      SoundHelper.playDraw();
+      _empates++;
+    }
+    setState(() {});
+
+    final ganoHumano = _contraIa && ganador == _humano;
+    if (_contraIa) {
+      GameStats.registrarContraIa(
+        ganador == null
+            ? ResultadoIa.empate
+            : (ganoHumano ? ResultadoIa.victoria : ResultadoIa.derrota),
+      );
+    } else {
+      GameStats.registrarDosJugadores(ganador);
+    }
+    final mostrarAnuncio = FrecuenciaIntersticial.registrarPartida();
+    final progreso = await ProgresoDiario.registrarPartida(victoria: ganoHumano);
+    if (!mounted) return;
+    _progreso = progreso;
+
+    // Dejar ver la jugada final antes de mostrar el resultado
+    _temporizadorFin?.cancel();
+    _temporizadorFin = Timer(const Duration(milliseconds: 900), () {
+      if (!mounted) return;
+      if (mostrarAnuncio && _intersticial != null) {
+        _mostrarIntersticial(alCerrar: _mostrarResultado);
+      } else {
+        _mostrarResultado();
+      }
+    });
+  }
+
+  Future<void> _mostrarResultado() async {
+    if (!mounted || !_terminada) return;
+    final ganador = _logica.ganador;
+    final ahora = DateTime.now();
+
+    final String titulo;
+    final String subtitulo;
+    final IconData icono;
+    final Color color;
+    final Color colorTexto;
+
+    if (ganador == null) {
+      titulo = 'Empate';
+      subtitulo = 'Nadie cedió ni una casilla';
+      icono = Icons.handshake_rounded;
+      color = Paleta.ambar;
+      colorTexto = Paleta.sobreAmbar;
+    } else if (_contraIa && ganador == _humano) {
+      titulo = '¡Ganaste!';
+      subtitulo = 'Le ganaste a la IA en ${_dificultad.nombre.toLowerCase()}';
+      icono = Icons.emoji_events_rounded;
+      color = Paleta.fichaX;
+      colorTexto = Paleta.sobreCoral;
+    } else if (_contraIa) {
+      titulo = 'Ganó la IA';
+      subtitulo = 'La próxima es tuya';
+      icono = Icons.smart_toy_rounded;
+      color = Paleta.fichaO;
+      colorTexto = Paleta.sobreTurquesa;
+    } else {
+      titulo = 'Ganó $ganador';
+      subtitulo = 'En ${_logica.jugadas} jugadas';
+      icono = Icons.emoji_events_rounded;
+      color = ganador == 'X' ? Paleta.fichaX : Paleta.fichaO;
+      colorTexto = ganador == 'X' ? Paleta.sobreCoral : Paleta.sobreTurquesa;
+    }
+
+    final metricas = _contraIa
+        ? [
+            ('Racha', '${_progreso.rachaVigente(ahora)}'),
+            (
+              'Reto',
+              '${_progreso.victoriasRetoHoy(ahora)}/${EstadoProgreso.metaReto}'
+            ),
+            ('Marcador', '${_puntos['X']}-${_puntos['O']}'),
+          ]
+        : [
+            ('X', '${_puntos['X']}'),
+            ('O', '${_puntos['O']}'),
+            ('Empates', '$_empates'),
+          ];
+
+    final accion = await mostrarHojaResultado(
+      context,
+      titulo: titulo,
+      subtitulo: subtitulo,
+      icono: icono,
+      color: color,
+      colorTexto: colorTexto,
+      metricas: metricas,
+    );
+    if (!mounted) return;
+    switch (accion) {
+      case AccionResultado.revancha:
+        _nuevaPartida(alternarInicio: true);
+      case AccionResultado.salir:
+        Navigator.pop(context);
+      case null:
+        break; // Cerró la hoja: se queda viendo el tablero
+    }
+  }
+
+  // ---------- Anuncios ----------
+
+  void _cargarBanner() {
     _bannerAd = BannerAd(
       adUnitId: AdHelper.bannerAdUnitId,
       size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          if (!mounted) return;
-          setState(() {
-            _isBannerAdLoaded = true;
-          });
+        onAdLoaded: (_) {
+          if (mounted) setState(() => _bannerCargado = true);
         },
         onAdFailedToLoad: (ad, error) {
           debugPrint('Error al cargar el banner: $error');
@@ -85,335 +282,210 @@ class _TriquiScreenState extends State<TriquiScreen>
           _bannerAd = null;
         },
       ),
-    );
-    _bannerAd!.load();
+    )..load();
   }
 
-  void _loadInterstitialAd() {
+  void _cargarIntersticial() {
     InterstitialAd.load(
       adUnitId: AdHelper.interstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
-          // Si la pantalla ya se cerró, el anuncio no se va a usar
           if (!mounted) {
             ad.dispose();
             return;
           }
-          _interstitialAd = ad;
-          _isInterstitialAdLoaded = true;
-
+          _intersticial = ad;
           ad.fullScreenContentCallback = FullScreenContentCallback(
-            onAdDismissedFullScreenContent: (ad) {
-              ad.dispose();
-              _interstitialAd = null;
-              if (!mounted) return;
-              _loadInterstitialAd();
-              // Mostrar botones después de cerrar el anuncio
-              setState(() {
-                _mostrarBotonesFinales = true;
-              });
-            },
+            onAdDismissedFullScreenContent: (ad) => _alTerminarIntersticial(ad),
             onAdFailedToShowFullScreenContent: (ad, error) {
               debugPrint('Error al mostrar intersticial: $error');
-              ad.dispose();
-              _interstitialAd = null;
-              if (!mounted) return;
-              _loadInterstitialAd();
-              setState(() {
-                _mostrarBotonesFinales = true;
-              });
+              _alTerminarIntersticial(ad);
             },
           );
         },
         onAdFailedToLoad: (error) {
           debugPrint('Error al cargar intersticial: $error');
-          _isInterstitialAdLoaded = false;
         },
       ),
     );
   }
 
-  void _showInterstitialAd() {
+  void _mostrarIntersticial({required VoidCallback alCerrar}) {
+    _alCerrarIntersticial = alCerrar;
+    _intersticial!.show();
+    _intersticial = null;
+  }
+
+  void _alTerminarIntersticial(InterstitialAd ad) {
+    ad.dispose();
     if (!mounted) return;
-    if (_isInterstitialAdLoaded && _interstitialAd != null) {
-      _interstitialAd!.show();
-      _isInterstitialAdLoaded = false;
-    } else {
-      // Si no hay anuncio, mostrar botones inmediatamente
-      setState(() {
-        _mostrarBotonesFinales = true;
-      });
-    }
+    _cargarIntersticial();
+    final alCerrar = _alCerrarIntersticial;
+    _alCerrarIntersticial = null;
+    alCerrar?.call();
   }
 
-  @override
-  void dispose() {
-    _temporizadorAnuncio?.cancel();
-    _bannerAd?.dispose();
-    _interstitialAd?.dispose();
-    _animationController.dispose();
-    super.dispose();
-  }
+  // ---------- Interfaz ----------
 
-  void manejarClick(int index) {
-    if (!_logica.jugar(index)) return;
-
-    // Vibración ligera al hacer click
-    HapticFeedback.lightImpact();
-    SoundHelper.playClick();
-
-    setState(() {});
-
+  String get _textoEstado {
     switch (_logica.estado) {
       case EstadoPartida.victoria:
-        HapticFeedback.heavyImpact();
-        _animationController.forward();
-        if (_logica.ganador == 'X') {
-          GameStats.incrementXWins();
-        } else {
-          GameStats.incrementOWins();
-        }
-        SoundHelper.playVictory();
-        _programarAnuncio();
-        break;
+        if (!_contraIa) return 'Ganó ${_logica.ganador}';
+        return _logica.ganador == _humano ? '¡Ganaste!' : 'Ganó la IA';
       case EstadoPartida.empate:
-        HapticFeedback.mediumImpact();
-        GameStats.incrementDraws();
-        SoundHelper.playDraw();
-        _programarAnuncio();
-        break;
+        return 'Empate';
       case EstadoPartida.enCurso:
-        break;
+        if (!_contraIa) return 'Turno de ${_logica.jugadorActual}';
+        return _logica.jugadorActual == _humano
+            ? 'Tu turno'
+            : 'La IA está pensando…';
     }
-  }
-
-  // Esperar 1 segundo antes de mostrar el anuncio
-  void _programarAnuncio() {
-    _temporizadorAnuncio?.cancel();
-    _temporizadorAnuncio =
-        Timer(const Duration(seconds: 1), _showInterstitialAd);
-  }
-
-  void reiniciarJuego() {
-    _temporizadorAnuncio?.cancel();
-    setState(() {
-      _logica.reiniciar();
-      _mostrarBotonesFinales = false;
-      _animationController.reset();
-    });
-  }
-
-  void volverAlInicio() {
-    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
-    final isDark = themeProvider.isDarkMode;
-    final tablero = _logica.tablero;
-    final combinacionGanadora = _logica.combinacionGanadora;
+    final c = context.colores;
+    final turno = _terminada ? null : _logica.jugadorActual;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Triqui - 2 Jugadores'),
-        centerTitle: true,
+        title: const Text('Triqui'),
+        actions: [
+          IconButton(
+            tooltip: SoundHelper.activo ? 'Silenciar' : 'Activar sonido',
+            icon: Icon(SoundHelper.activo
+                ? Icons.volume_up_rounded
+                : Icons.volume_off_rounded),
+            onPressed: () async {
+              await SoundHelper.cambiarActivo(!SoundHelper.activo);
+              if (mounted) setState(() {});
+            },
+          ),
+        ],
       ),
-      body: Container(
-        decoration: isDark
-            ? const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF0A0E27),
-                    Color(0xFF1a1a3e),
-                  ],
-                ),
-              )
-            : null,
+      body: SafeArea(
         child: Column(
           children: [
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Mensaje del estado
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Text(
-                      _mensaje,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? const Color(0xFF00FFFF) : Colors.black,
-                        shadows: isDark
-                            ? const [
-                                Shadow(
-                                  blurRadius: 10,
-                                  color: Color(0xFF00FFFF),
-                                ),
-                              ]
-                            : null,
-                      ),
-                    ),
-                  ),
-
-                  // Tablero
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: GridView.builder(
-                        shrinkWrap: true,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _TarjetaJugador(
+                            simbolo: 'X',
+                            nombre: _contraIa ? 'Tú' : 'Jugador X',
+                            puntos: _puntos['X']!,
+                            color: Paleta.fichaX,
+                            activo: turno == 'X',
+                          ),
                         ),
-                        itemCount: 9,
-                        itemBuilder: (context, index) {
-                          // ¿Esta celda es parte de la combinación ganadora?
-                          final esGanadora =
-                              combinacionGanadora?.contains(index) ?? false;
-
-                          return AnimatedBuilder(
-                            animation: _lineAnimation,
-                            builder: (context, child) {
-                              final progreso = _lineAnimation.value;
-                              return GestureDetector(
-                                onTap: () => manejarClick(index),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: esGanadora
-                                        ? (isDark
-                                            ? const Color(0xFFFFD700)
-                                                .withValues(
-                                                    alpha:
-                                                        0.3 + progreso * 0.3)
-                                            : Colors.yellow.withValues(
-                                                alpha: 0.3 + progreso * 0.3))
-                                        : (isDark
-                                            ? const Color(0xFF1a1a3e)
-                                            : Colors.white),
-                                    border: Border.all(
-                                      color: esGanadora
-                                          ? (isDark
-                                              ? const Color(0xFFFFD700)
-                                              : Colors.orange)
-                                          : (isDark
-                                              ? const Color(0xFF00FFFF)
-                                              : Colors.black),
-                                      width: esGanadora ? 3 : 2,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: esGanadora
-                                        ? [
-                                            BoxShadow(
-                                              color: (isDark
-                                                      ? const Color(0xFFFFD700)
-                                                      : Colors.orange)
-                                                  .withValues(
-                                                      alpha: 0.5 * progreso),
-                                              blurRadius: 20,
-                                              spreadRadius: 5,
-                                            ),
-                                          ]
-                                        : (isDark
-                                            ? [
-                                                BoxShadow(
-                                                  color: const Color(0xFF00FFFF)
-                                                      .withValues(alpha: 0.3),
-                                                  blurRadius: 8,
-                                                ),
-                                              ]
-                                            : null),
+                        SizedBox(
+                          width: 64,
+                          child: Column(
+                            children: [
+                              Text('$_empates',
+                                  style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700)),
+                              Text('empates',
+                                  style: TextStyle(
+                                      fontSize: 11, color: c.textoSuave)),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: _TarjetaJugador(
+                            simbolo: 'O',
+                            nombre: _contraIa
+                                ? 'IA · ${_dificultad.nombre}'
+                                : 'Jugador O',
+                            puntos: _puntos['O']!,
+                            color: Paleta.fichaO,
+                            activo: turno == 'O',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    // Sin AnimatedSwitcher: con jugadas rápidas el mismo texto
+                    // volvía antes de terminar la transición (claves duplicadas)
+                    Text(
+                      _textoEstado,
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 14),
+                    Expanded(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: AspectRatio(
+                            aspectRatio: 1,
+                            child: TableroTriqui(
+                              tablero: _logica.tablero,
+                              combinacionGanadora:
+                                  _logica.combinacionGanadora,
+                              terminada: _terminada,
+                              onTocar: _tocarCasilla,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _SelectorModo(
+                      modo: _modo,
+                      dificultad: _dificultad,
+                      onModo: _cambiarModo,
+                      onDificultad: _cambiarDificultad,
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _logica.puedeDeshacer && !_iaPensando
+                                ? _deshacer
+                                : null,
+                            icon: const Icon(Icons.undo_rounded),
+                            label: const Text('Deshacer'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _terminada
+                              ? FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(48),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(14)),
                                   ),
-                                  child: Center(
-                                    child: Text(
-                                      tablero[index],
-                                      style: TextStyle(
-                                        fontSize: 48,
-                                        fontWeight: FontWeight.bold,
-                                        color: tablero[index] == 'X'
-                                            ? (isDark
-                                                ? const Color(0xFFFF006E)
-                                                : Colors.red)
-                                            : (isDark
-                                                ? const Color(0xFF00FFFF)
-                                                : Colors.blue),
-                                        shadows: isDark && tablero[index] != ''
-                                            ? [
-                                                Shadow(
-                                                  blurRadius: 15,
-                                                  color: tablero[index] == 'X'
-                                                      ? const Color(0xFFFF006E)
-                                                      : const Color(0xFF00FFFF),
-                                                ),
-                                              ]
-                                            : null,
-                                      ),
-                                    ),
-                                  ),
+                                  onPressed: () =>
+                                      _nuevaPartida(alternarInicio: true),
+                                  icon: const Icon(Icons.replay_rounded),
+                                  label: const Text('Revancha'),
+                                )
+                              : OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _nuevaPartida(alternarInicio: false),
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: const Text('Reiniciar'),
                                 ),
-                              );
-                            },
-                          );
-                        },
-                      ),
+                        ),
+                      ],
                     ),
-                  ),
-
-                  // Botones después del juego
-                  if (_mostrarBotonesFinales)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: reiniciarJuego,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Reiniciar'),
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 30, vertical: 15),
-                            ),
-                          ),
-                          ElevatedButton.icon(
-                            onPressed: volverAlInicio,
-                            icon: const Icon(Icons.home),
-                            label: const Text('Inicio'),
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 30, vertical: 15),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  // Botón de reiniciar normal (cuando el juego está activo)
-                  if (!_mostrarBotonesFinales)
-                    ElevatedButton(
-                      onPressed: reiniciarJuego,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 40, vertical: 15),
-                      ),
-                      child: const Text(
-                        'Reiniciar Juego',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
-                ],
+                    const SizedBox(height: 12),
+                  ],
+                ),
               ),
             ),
-
-            // Banner Ad
-            if (_isBannerAdLoaded && _bannerAd != null)
+            if (_bannerCargado && _bannerAd != null)
               SizedBox(
                 height: _bannerAd!.size.height.toDouble(),
                 width: _bannerAd!.size.width.toDouble(),
@@ -422,6 +494,125 @@ class _TriquiScreenState extends State<TriquiScreen>
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TarjetaJugador extends StatelessWidget {
+  const _TarjetaJugador({
+    required this.simbolo,
+    required this.nombre,
+    required this.puntos,
+    required this.color,
+    required this.activo,
+  });
+
+  final String simbolo;
+  final String nombre;
+  final int puntos;
+  final Color color;
+  final bool activo;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: activo ? color.withValues(alpha: 0.12) : c.superficie,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: activo ? color : c.borde, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Text(simbolo,
+              style: TextStyle(
+                  fontSize: 24, fontWeight: FontWeight.w800, color: color)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              nombre,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: c.textoSuave),
+            ),
+          ),
+          Text('$puntos',
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+}
+
+class _SelectorModo extends StatelessWidget {
+  const _SelectorModo({
+    required this.modo,
+    required this.dificultad,
+    required this.onModo,
+    required this.onDificultad,
+  });
+
+  final ModoTriqui modo;
+  final Dificultad dificultad;
+  final ValueChanged<ModoTriqui> onModo;
+  final ValueChanged<Dificultad> onDificultad;
+
+  @override
+  Widget build(BuildContext context) {
+    final estilo = SegmentedButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      selectedBackgroundColor: Paleta.violeta,
+      selectedForegroundColor: Paleta.sobreVioleta,
+    );
+
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<ModoTriqui>(
+            style: estilo,
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: ModoTriqui.contraIa,
+                icon: Icon(Icons.smart_toy_outlined),
+                label: Text('Contra la IA'),
+              ),
+              ButtonSegment(
+                value: ModoTriqui.dosJugadores,
+                icon: Icon(Icons.people_outline_rounded),
+                label: Text('2 jugadores'),
+              ),
+            ],
+            selected: {modo},
+            onSelectionChanged: (s) => onModo(s.first),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          child: modo == ModoTriqui.contraIa
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<Dificultad>(
+                      style: estilo,
+                      showSelectedIcon: false,
+                      segments: [
+                        for (final d in Dificultad.values)
+                          ButtonSegment(value: d, label: Text(d.nombre)),
+                      ],
+                      selected: {dificultad},
+                      onSelectionChanged: (s) => onDificultad(s.first),
+                    ),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../app/theme/theme_provider.dart';
-import '../../games/triqui/ui/triqui_screen.dart';
-import 'stats_widget.dart';
+import '../../core/progreso/progreso_diario.dart';
+import '../../core/storage/game_stats.dart';
+import '../../games/registro.dart';
+import '../ajustes/ajustes_tab.dart';
+import '../estadisticas/estadisticas_tab.dart';
+import 'inicio_tab.dart';
 
-// Pantalla de inicio
+// Pantalla principal con navegación inferior: inicio, estadísticas y ajustes
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -14,131 +16,101 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Clave para forzar reconstrucción del widget de estadísticas
-  Key _statsKey = UniqueKey();
+  int _pestana = 0;
+  EstadoProgreso _progreso = const EstadoProgreso();
+  EstadisticasTriqui _estadisticas = const EstadisticasTriqui();
 
   @override
-  Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
-    final isDark = themeProvider.isDarkMode;
+  void initState() {
+    super.initState();
+    _cargarDatos();
+  }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Triqui'),
-        centerTitle: true,
+  Future<void> _cargarDatos() async {
+    final progreso = await ProgresoDiario.cargar();
+    final estadisticas = await GameStats.cargar();
+    if (!mounted) return;
+    setState(() {
+      _progreso = progreso;
+      _estadisticas = estadisticas;
+    });
+  }
+
+  Future<void> _abrirJuego(JuegoDefinicion juego) async {
+    final pantalla = juego.pantalla;
+    if (pantalla == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('${juego.nombre} llega muy pronto')),
+        );
+      return;
+    }
+    await Navigator.push(context, MaterialPageRoute(builder: pantalla));
+    // Al volver, refrescar racha, reto y estadísticas
+    await _cargarDatos();
+  }
+
+  Future<void> _confirmarReinicio() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Borrar estadísticas?'),
+        content: const Text(
+            'Se borran las victorias, derrotas y empates de Triqui. No se puede deshacer.'),
         actions: [
-          // Botón de cambio de tema
-          IconButton(
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () {
-              themeProvider.toggleTheme();
-            },
-            tooltip: isDark ? 'Modo Claro' : 'Modo Oscuro',
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Borrar'),
           ),
         ],
       ),
-      body: Container(
-        decoration: isDark
-            ? const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF0A0E27),
-                    Color(0xFF1a1a3e),
-                  ],
-                ),
-              )
-            : null,
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Título del juego con efecto neón si está en modo oscuro
-              Text(
-                'TRIQUI',
-                style: TextStyle(
-                  fontSize: 72,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? const Color(0xFF00FFFF) : Colors.blue,
-                  shadows: isDark
-                      ? const [
-                          Shadow(
-                            blurRadius: 20,
-                            color: Color(0xFF00FFFF),
-                          ),
-                          Shadow(
-                            blurRadius: 40,
-                            color: Color(0xFF00FFFF),
-                          ),
-                        ]
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 10),
+    );
+    if (confirmar != true) return;
+    await GameStats.resetStats();
+    await _cargarDatos();
+  }
 
-              // Subtítulo
-              Text(
-                'El clásico juego de estrategia',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: isDark ? const Color(0xFFFF006E) : Colors.grey[600],
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
+  @override
+  Widget build(BuildContext context) {
+    final pestanas = [
+      InicioTab(progreso: _progreso, onAbrirJuego: _abrirJuego),
+      EstadisticasTab(
+        estadisticas: _estadisticas,
+        racha: _progreso.rachaVigente(DateTime.now()),
+        onReiniciar: _confirmarReinicio,
+      ),
+      const AjustesTab(),
+    ];
 
-              const SizedBox(height: 60),
-
-              // Botón principal de jugar
-              ElevatedButton(
-                onPressed: () async {
-                  // Navegar y esperar a que regrese
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const TriquiScreen()),
-                  );
-                  if (!mounted) return;
-                  // Cuando regrese, actualizar las estadísticas
-                  setState(() {
-                    _statsKey = UniqueKey(); // Forzar reconstrucción
-                  });
-                },
-                style: ElevatedButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  elevation: isDark ? 0 : 5,
-                  backgroundColor:
-                      isDark ? const Color(0xFFFF006E) : Colors.blue,
-                  shadowColor: isDark ? const Color(0xFFFF006E) : Colors.blue,
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.people, size: 24),
-                    SizedBox(width: 8),
-                    Text(
-                      'Jugar 2 Personas',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 80),
-
-              // Estadísticas con key única para forzar reconstrucción
-              StatsWidget(key: _statsKey),
-            ],
+    return Scaffold(
+      body: SafeArea(
+        child: IndexedStack(index: _pestana, children: pestanas),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _pestana,
+        onDestinationSelected: (i) => setState(() => _pestana = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Inicio',
           ),
-        ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart_rounded),
+            label: 'Estadísticas',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: 'Ajustes',
+          ),
+        ],
       ),
     );
   }
