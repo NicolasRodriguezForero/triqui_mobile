@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 // Helper para reproducir sonidos
 class SoundHelper {
@@ -11,7 +12,7 @@ class SoundHelper {
       // Por ahora usamos beep simple
       await _audioPlayer.play(AssetSource('sounds/victory.mp3'));
     } catch (e) {
-      print('Error reproduciendo sonido de victoria: $e');
+      debugPrint('Error reproduciendo sonido de victoria: $e');
     }
   }
   
@@ -20,7 +21,7 @@ class SoundHelper {
     try {
       await _audioPlayer.play(AssetSource('sounds/draw.mp3'));
     } catch (e) {
-      print('Error reproduciendo sonido de empate: $e');
+      debugPrint('Error reproduciendo sonido de empate: $e');
     }
   }
   
@@ -29,7 +30,7 @@ class SoundHelper {
     try {
       await _audioPlayer.play(AssetSource('sounds/click.mp3'));
     } catch (e) {
-      print('Error reproduciendo sonido de click: $e');
+      debugPrint('Error reproduciendo sonido de click: $e');
     }
   }
   

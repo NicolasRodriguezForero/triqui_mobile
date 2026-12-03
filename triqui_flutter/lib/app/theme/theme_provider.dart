@@ -33,11 +33,11 @@ class ThemeProvider extends ChangeNotifier {
       useMaterial3: true,
       
       // Paleta de colores elegante: Azul profundo + Dorado suave
-      primaryColor: Color(0xFF1E3A8A), // Azul profundo elegante
-      scaffoldBackgroundColor: Color(0xFFF8FAFC), // Blanco con toque azul muy suave
+      primaryColor: const Color(0xFF1E3A8A), // Azul profundo elegante
+      scaffoldBackgroundColor: const Color(0xFFF8FAFC), // Blanco con toque azul muy suave
       
       // AppBar con degradado sutil
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF1E3A8A), // Azul profundo
         foregroundColor: Colors.white,
         elevation: 0,
@@ -53,11 +53,11 @@ class ThemeProvider extends ChangeNotifier {
       // Botones elegantes con sombra
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFF1E3A8A), // Azul profundo
+          backgroundColor: const Color(0xFF1E3A8A), // Azul profundo
           foregroundColor: Colors.white,
           elevation: 3,
-          shadowColor: Color(0xFF1E3A8A).withOpacity(0.3),
-          padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          shadowColor: const Color(0xFF1E3A8A).withValues(alpha: 0.3),
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -65,29 +65,27 @@ class ThemeProvider extends ChangeNotifier {
       ),
       
       // Esquema de colores general
-      colorScheme: ColorScheme.light(
+      colorScheme: const ColorScheme.light(
         primary: Color(0xFF1E3A8A), // Azul profundo
         secondary: Color(0xFFD97706), // Dorado/Ámbar elegante
         surface: Colors.white,
-        background: Color(0xFFF8FAFC),
         error: Color(0xFFDC2626),
         onPrimary: Colors.white,
         onSecondary: Colors.white,
         onSurface: Color(0xFF1E293B), // Gris oscuro para texto
-        onBackground: Color(0xFF1E293B),
       ),
       
       // Cards y contenedores
       cardTheme: CardThemeData(
         elevation: 2,
-        shadowColor: Colors.black.withOpacity(0.1),
+        shadowColor: Colors.black.withValues(alpha: 0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
       ),
       
       // Tipografía elegante
-      textTheme: TextTheme(
+      textTheme: const TextTheme(
         displayLarge: TextStyle(
           fontSize: 72,
           fontWeight: FontWeight.bold,
@@ -115,19 +113,19 @@ class ThemeProvider extends ChangeNotifier {
   ThemeData get darkTheme {
     return ThemeData(
       brightness: Brightness.dark,
-      primaryColor: Color(0xFF00FFFF), // Cyan neón
-      scaffoldBackgroundColor: Color(0xFF0A0E27), // Azul oscuro profundo
-      appBarTheme: AppBarTheme(
+      primaryColor: const Color(0xFF00FFFF), // Cyan neón
+      scaffoldBackgroundColor: const Color(0xFF0A0E27), // Azul oscuro profundo
+      appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF0A0E27),
         foregroundColor: Color(0xFF00FFFF),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Color(0xFFFF006E), // Rosa neón
+          backgroundColor: const Color(0xFFFF006E), // Rosa neón
           foregroundColor: Colors.white,
         ),
       ),
-      textTheme: TextTheme(
+      textTheme: const TextTheme(
         bodyLarge: TextStyle(color: Colors.white),
         bodyMedium: TextStyle(color: Colors.white70),
       ),
