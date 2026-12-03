@@ -1,6 +1,6 @@
 # Arquitectura
 
-Cómo está organizado el código de la app hoy.
+Cómo está organizado el código de Mind-Rush hoy.
 
 Actualizado: 2026-12-02
 

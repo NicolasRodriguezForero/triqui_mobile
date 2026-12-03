@@ -6,7 +6,7 @@ Actualizado: 2026-12-02
 
 ## El proyecto
 
-App de juegos rápidos en Flutter que empezó como un Triqui (tic-tac-toe) para 2 jugadores y está creciendo hacia una colección. Se publica en Play Store (`com.gizmodev.triqui`); por ahora solo Android.
+**Mind-Rush**: colección de juegos rápidos en Flutter que empezó como un Triqui (tic-tac-toe). Se publica en Play Store (`com.gizmodev.triqui`); por ahora solo Android. Los nombres internos (`triqui_flutter`, `triqui_mobile`, el `applicationId`) se mantienen a propósito: ver `docs/decisiones/2026-12-02-nombre-mind-rush.md`.
 
 | Ruta | Qué hay |
 | --- | --- |
@@ -17,6 +17,7 @@ App de juegos rápidos en Flutter que empezó como un Triqui (tic-tac-toe) para 
 | `lib/games/registro.dart` | Catálogo de juegos del inicio |
 | `lib/games/<juego>/` | Cada juego: `logica/` (Dart puro) y `ui/` |
 | `test/` | Tests, con la misma estructura que `lib/` |
+| `docs/hoja-de-ruta.md` | Qué viene y en qué orden |
 | `docs/sistema/` | Cómo funciona todo hoy (empieza por `arquitectura.md`) |
 | `docs/publicacion/` | Cómo compilar y publicar |
 | `docs/decisiones/` | Decisiones importantes, una por archivo |

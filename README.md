@@ -1,6 +1,6 @@
-# Triqui
+# Mind-Rush
 
-App Android de juegos rápidos hecha en Flutter. Hoy incluye Triqui (tic-tac-toe) para 2 jugadores en el mismo dispositivo, con estadísticas, tema claro y oscuro, sonidos, vibración y anuncios de AdMob. Está publicada en Play Store como `com.gizmodev.triqui`.
+Colección de juegos rápidos para Android, hecha en Flutter (antes se llamaba Triqui). Hoy incluye Triqui (tic-tac-toe) contra la IA o para 2 jugadores, con racha de días, reto del día, estadísticas, tema claro y oscuro, sonidos y anuncios de AdMob. Está publicada en Play Store como `com.gizmodev.triqui`.
 
 ## Requisitos
 
@@ -31,6 +31,7 @@ flutter test
 
 ## Documentación
 
+- [Hoja de ruta](docs/hoja-de-ruta.md): qué viene y en qué orden.
 - [Arquitectura](docs/sistema/arquitectura.md): cómo está organizado el código.
 - [Guía de publicación](docs/publicacion/guia.md): firma, versión y subida a Play Store.
 - [Decisiones](docs/decisiones/): decisiones importantes, con fecha.
