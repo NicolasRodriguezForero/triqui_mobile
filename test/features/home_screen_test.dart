@@ -16,7 +16,7 @@ Future<void> abrirApp(WidgetTester tester) async {
   await tester.pumpWidget(
     ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
-      child: const TriquiApp(),
+      child: const MindRushApp(),
     ),
   );
   await tester.pumpAndSettle();

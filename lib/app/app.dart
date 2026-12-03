@@ -5,15 +5,15 @@ import '../features/home/home_screen.dart';
 import 'theme/theme_provider.dart';
 
 // Widget raíz de la aplicación
-class TriquiApp extends StatelessWidget {
-  const TriquiApp({super.key});
+class MindRushApp extends StatelessWidget {
+  const MindRushApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
     return MaterialApp(
-      title: 'Triqui',
+      title: 'Mind-Rush',
       theme: themeProvider.lightTheme,
       darkTheme: themeProvider.darkTheme,
       themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
