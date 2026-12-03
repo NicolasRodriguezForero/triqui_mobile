@@ -14,19 +14,12 @@ class AdHelper {
   static const String _intersticialReal =
       'ca-app-pub-3677224488014449/2141988074';
 
-  static String get bannerAdUnitId {
-    _verificarPlataforma();
-    return kReleaseMode ? _bannerReal : _bannerPrueba;
-  }
+  // Solo hay anuncios en Android; en otras plataformas (y en tests) no se cargan
+  static bool get disponibles => !kIsWeb && Platform.isAndroid;
 
-  static String get interstitialAdUnitId {
-    _verificarPlataforma();
-    return kReleaseMode ? _intersticialReal : _intersticialPrueba;
-  }
+  static String get bannerAdUnitId =>
+      kReleaseMode ? _bannerReal : _bannerPrueba;
 
-  static void _verificarPlataforma() {
-    if (!Platform.isAndroid) {
-      throw UnsupportedError('Plataforma no soportada');
-    }
-  }
+  static String get interstitialAdUnitId =>
+      kReleaseMode ? _intersticialReal : _intersticialPrueba;
 }

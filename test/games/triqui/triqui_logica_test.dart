@@ -102,6 +102,29 @@ void main() {
       expect(logica.combinacionGanadora, isNull);
     });
 
+    test('deshacer quita la última jugada y devuelve el turno', () {
+      final logica = jugarSecuencia([4, 0]);
+      expect(logica.deshacer(), isTrue);
+      expect(logica.tablero[0], '');
+      expect(logica.tablero[4], 'X');
+      expect(logica.jugadorActual, 'O');
+      expect(logica.jugadas, 1);
+    });
+
+    test('no se puede deshacer sin jugadas ni con la partida terminada', () {
+      expect(TriquiLogica().deshacer(), isFalse);
+      final terminada = jugarSecuencia([0, 3, 1, 4, 2]);
+      expect(terminada.puedeDeshacer, isFalse);
+      expect(terminada.deshacer(), isFalse);
+    });
+
+    test('reiniciar puede hacer empezar a O', () {
+      final logica = TriquiLogica()..reiniciar(empieza: 'O');
+      expect(logica.jugadorActual, 'O');
+      logica.jugar(0);
+      expect(logica.tablero[0], 'O');
+    });
+
     test('el tablero expuesto no se puede modificar desde fuera', () {
       final logica = TriquiLogica();
       expect(() => logica.tablero[0] = 'O', throwsUnsupportedError);
