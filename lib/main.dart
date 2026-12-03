@@ -14,7 +14,7 @@ Future<void> main() async {
   runApp(
     ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
-      child: const MindRushApp(),
+      child: const FocuzzleApp(),
     ),
   );
 }

@@ -1,5 +1,5 @@
 ---
-estado: aceptada
+estado: reemplazada por 2026-12-03-nombre-focuzzle.md
 fecha: 2026-12-02
 autor: Nicolás Rodríguez
 ---

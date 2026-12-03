@@ -36,7 +36,7 @@ class InicioTab extends StatelessWidget {
                       children: [
                         Text('Juegos rápidos',
                             style: TextStyle(color: c.textoSuave, fontSize: 13)),
-                        Text('Mind-Rush',
+                        Text('Focuzzle',
                             style: Theme.of(context).textTheme.headlineMedium),
                       ],
                     ),

@@ -5,15 +5,15 @@ import '../features/home/home_screen.dart';
 import 'theme/theme_provider.dart';
 
 // Widget raíz de la aplicación
-class MindRushApp extends StatelessWidget {
-  const MindRushApp({super.key});
+class FocuzzleApp extends StatelessWidget {
+  const FocuzzleApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
     return MaterialApp(
-      title: 'Mind-Rush',
+      title: 'Focuzzle',
       theme: themeProvider.lightTheme,
       darkTheme: themeProvider.darkTheme,
       themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
