@@ -16,13 +16,13 @@ Si hay que crearlo de nuevo:
 keytool -genkey -v -keystore android/app/upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 ```
 
-Contenido de `android/key.properties`:
+Contenido de `android/key.properties` (`storeFile` es relativo a `android/app/`, así no se rompe si mueves la carpeta):
 
 ```properties
 storePassword=...
 keyPassword=...
 keyAlias=upload
-storeFile=<ruta absoluta a upload-keystore.jks>
+storeFile=upload-keystore.jks
 ```
 
 Sin `key.properties`, la versión de release se firma con la clave de debug, y Play Store la rechaza.
