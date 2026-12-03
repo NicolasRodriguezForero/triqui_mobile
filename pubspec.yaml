@@ -4,7 +4,7 @@ version: 1.2.0+3
 
 # Versión del SDK de Dart necesaria
 environment:
-  sdk: '>=2.19.0 <4.0.0'
+  sdk: ^3.5.0
 
 # Dependencias del proyecto
 dependencies:
