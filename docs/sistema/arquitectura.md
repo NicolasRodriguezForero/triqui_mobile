@@ -1,6 +1,6 @@
 # Arquitectura
 
-Cómo está organizado el código de Mind-Rush hoy.
+Cómo está organizado el código de Focuzzle hoy.
 
 Actualizado: 2026-12-02
 

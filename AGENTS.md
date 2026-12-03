@@ -6,7 +6,7 @@ Actualizado: 2026-12-02
 
 ## El proyecto
 
-**Mind-Rush**: colección de juegos rápidos en Flutter que empezó como un Triqui (tic-tac-toe). Se publica en Play Store (`com.gizmodev.triqui`); por ahora solo Android. Los nombres internos (`triqui_flutter`, `triqui_mobile`, el `applicationId`) se mantienen a propósito: ver `docs/decisiones/2026-12-02-nombre-mind-rush.md`.
+**Focuzzle**: colección de juegos rápidos en Flutter que empezó como un Triqui (tic-tac-toe). Se publica en Play Store (`com.gizmodev.triqui`); por ahora solo Android. Los nombres internos (`triqui_flutter`, `triqui_mobile`, el `applicationId`) se mantienen a propósito: ver `docs/decisiones/2026-12-03-nombre-focuzzle.md`.
 
 | Ruta | Qué hay |
 | --- | --- |
@@ -22,6 +22,7 @@ Actualizado: 2026-12-02
 | `docs/publicacion/` | Cómo compilar y publicar |
 | `docs/decisiones/` | Decisiones importantes, una por archivo |
 | `docs/archivo/` | Documentación antigua; no es fuente |
+| `legal/` | Política de privacidad, publicada en Vercel (`gizmodev-legal`) |
 
 ## Cómo trabajar
 
@@ -34,7 +35,7 @@ Actualizado: 2026-12-02
 
 ## Control de versiones
 
-- **No se trabaja sobre `main`.** Todo cambio va en una rama: `mejoras/<slug>`, `fix/<slug>` o `docs/<slug>`. Se integra a `main` por PR o merge cuando está probado.
+- **No se trabaja sobre `main`.** Todo cambio va en una rama: `mejoras/<slug>`, `fix/<slug>`, `docs/<slug>` o `release/<versión>` (ver los pasos de release en `docs/hoja-de-ruta.md`). Se integra a `main` por PR o merge cuando está probado.
 - Commits pequeños, uno por cambio lógico, con prefijo en inglés y frase en español: `Add: …`, `Fix: …`, `Change: …`, `Remove: …`, `Docs: …`.
 - Nunca versionar secretos: `android/key.properties`, `*.jks`, `*.keystore` ya están en `.gitignore`.
 - La versión se cambia solo en `pubspec.yaml`; Gradle la lee de ahí.

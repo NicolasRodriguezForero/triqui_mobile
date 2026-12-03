@@ -1,4 +1,4 @@
-# Mind-Rush
+# Focuzzle
 
 Colección de juegos rápidos para Android, hecha en Flutter (antes se llamaba Triqui). Hoy incluye Triqui (tic-tac-toe) contra la IA o para 2 jugadores, con racha de días, reto del día, estadísticas, tema claro y oscuro, sonidos y anuncios de AdMob. Está publicada en Play Store como `com.gizmodev.triqui`.
 
@@ -36,4 +36,4 @@ flutter test
 - [Guía de publicación](docs/publicacion/guia.md): firma, versión y subida a Play Store.
 - [Decisiones](docs/decisiones/): decisiones importantes, con fecha.
 - [AGENTS.md](AGENTS.md): reglas para agentes de IA que trabajen en el repo.
-- [Política de privacidad](privacy-policy.html).
+- [Política de privacidad](https://gizmodev-legal.vercel.app/privacidad) (fuente en `legal/privacidad/index.html`).
