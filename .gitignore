@@ -48,3 +48,5 @@ app.*.map.json
 *.keystore
 /android/key.properties
 /android/app/upload-keystore.jks
+# Vercel (carpeta local de enlace del proyecto)
+.vercel

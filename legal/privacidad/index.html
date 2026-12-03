@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Política de privacidad · Triqui (GizmoDev)</title>
+  <meta name="description" content="Política de privacidad de la app Triqui de GizmoDev para Android (com.gizmodev.triqui).">
+  <style>
+    :root {
+      --fondo: #f6f5fb;
+      --tarjeta: #ffffff;
+      --texto: #1d1a2e;
+      --suave: #5b5872;
+      --borde: #e4e1ef;
+      --acento: #6d5ce8;
+      --acento-suave: #eeebfd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    header { margin-bottom: 28px; }
+    .marca {
+      display: inline-block;
+      background: var(--acento-suave);
+      color: var(--acento);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    h1 { font-size: 30px; line-height: 1.2; margin: 14px 0 6px; }
+    .fecha { color: var(--suave); margin: 0; }
+    h2 {
+      font-size: 20px;
+      margin: 36px 0 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--borde);
+    }
+    h3 { font-size: 16px; margin: 20px 0 6px; }
+    p, li { color: var(--texto); }
+    ul { padding-left: 22px; }
+    li { margin: 4px 0; }
+    .tarjeta {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--borde);
+    }
+    th { background: var(--acento-suave); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .etiqueta {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .hoy { background: #e3f7ec; color: #17663a; }
+    .opcional { background: #fff2d9; color: #7a5200; }
+    a { color: var(--acento); }
+    footer {
+      margin-top: 44px;
+      color: var(--suave);
+      font-size: 14px;
+      text-align: center;
+    }
+    @media (max-width: 560px) {
+      h1 { font-size: 25px; }
+      table { font-size: 14px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="marca">GizmoDev</span>
+    <h1>Política de privacidad de Triqui</h1>
+    <p class="fecha">Última actualización: 3 de diciembre de 2026</p>
+  </header>
+
+  <div class="tarjeta">
+    <p>
+      Esta política explica qué datos usa la aplicación <strong>Triqui</strong> para Android
+      (identificador en Google Play: <code>com.gizmodev.triqui</code>, en adelante "la Aplicación"),
+      desarrollada por <strong>Nicolás Rodríguez (GizmoDev)</strong>, en Colombia.
+      La Aplicación es una colección gratuita de juegos rápidos y se financia con anuncios.
+    </p>
+    <p>
+      Si la Aplicación cambia de nombre en Google Play, esta política sigue aplicando mientras
+      el identificador sea el mismo.
+    </p>
+  </div>
+
+  <h2>1. Resumen</h2>
+  <table>
+    <thead>
+      <tr><th>Qué</th><th>Dónde se guarda</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Estadísticas de partidas, racha, reto del día y preferencias (tema y sonido)</td>
+        <td>Solo en tu teléfono</td>
+        <td><span class="etiqueta hoy">Disponible hoy</span></td>
+      </tr>
+      <tr>
+        <td>Anuncios de Google AdMob (ID de publicidad e información del dispositivo)</td>
+        <td>Los procesa Google</td>
+        <td><span class="etiqueta hoy">Disponible hoy</span></td>
+      </tr>
+      <tr>
+        <td>Perfil (apodo y avatar), nivel, experiencia y monedas</td>
+        <td>En tu teléfono; en la nube solo si usas una cuenta</td>
+        <td><span class="etiqueta opcional">Próximamente</span></td>
+      </tr>
+      <tr>
+        <td>Cuenta, progreso en la nube, ranking y logros</td>
+        <td>Google Firebase</td>
+        <td><span class="etiqueta opcional">Próximamente, opcional</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    No vendemos tus datos. No pedimos acceso a tus contactos, fotos, micrófono, cámara ni ubicación precisa.
+  </p>
+
+  <h2>2. Datos guardados en tu teléfono</h2>
+  <p>La Aplicación guarda en el almacenamiento interno de tu dispositivo:</p>
+  <ul>
+    <li>Estadísticas de partidas: victorias, derrotas y empates, en 2 jugadores y contra la IA.</li>
+    <li>Racha de días jugados y progreso del reto del día.</li>
+    <li>Preferencias: modo claro u oscuro y sonido encendido o apagado.</li>
+    <li>Cuando estén disponibles: apodo, avatar, nivel, experiencia, monedas y premios diarios.</li>
+  </ul>
+  <p>
+    Estos datos no salen de tu teléfono a menos que uses una cuenta (sección 4). Se borran al
+    desinstalar la Aplicación o al borrar sus datos desde los ajustes de Android. Si tienes activada
+    la copia de seguridad de Android, Google puede respaldarlos en tu cuenta de Google según tu
+    configuración.
+  </p>
+
+  <h2>3. Anuncios (Google AdMob)</h2>
+  <p>
+    La Aplicación muestra anuncios de <strong>Google AdMob</strong>, de Google LLC: anuncios en banner,
+    anuncios a pantalla completa entre partidas y, más adelante, anuncios con recompensa que tú decides ver
+    a cambio de monedas dentro del juego.
+  </p>
+  <p>Para mostrar y medir anuncios, Google puede recopilar:</p>
+  <ul>
+    <li>El ID de publicidad de Android.</li>
+    <li>La dirección IP y una ubicación aproximada derivada de ella.</li>
+    <li>Información del dispositivo: modelo, sistema operativo, idioma y operador.</li>
+    <li>Interacciones con los anuncios (por ejemplo, si un anuncio se vio o se tocó).</li>
+  </ul>
+  <p>
+    Esos datos los trata Google según su propia política. Puedes limitar los anuncios personalizados o
+    borrar tu ID de publicidad en <strong>Ajustes de Android › Google › Anuncios</strong>
+    (el nombre exacto puede variar según el teléfono).
+  </p>
+  <ul>
+    <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de privacidad de Google</a></li>
+    <li><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Cómo usa Google los datos de las apps que usan sus servicios</a></li>
+  </ul>
+
+  <h2>4. Cuenta y datos en la nube (opcional, próximamente)</h2>
+  <p>
+    Una próxima versión permitirá guardar tu progreso en la nube para no perderlo al cambiar de teléfono,
+    y participar en rankings y logros. Esto funcionará con <strong>Google Firebase</strong>, de Google LLC.
+    Mientras no esté disponible en tu versión de la Aplicación, esta sección no aplica.
+  </p>
+  <h3>Qué datos se usarían</h3>
+  <ul>
+    <li><strong>Cuenta:</strong> un identificador anónimo creado automáticamente. Si decides vincular tu cuenta de Google, también tu nombre, correo electrónico y foto de perfil de esa cuenta.</li>
+    <li><strong>Perfil y progreso:</strong> apodo, avatar, nivel, experiencia, monedas, estadísticas, logros y compras dentro del juego hechas con monedas.</li>
+    <li><strong>Ranking:</strong> tu apodo, avatar y puntajes, que <strong>serán visibles para otros jugadores</strong>. No se muestra tu nombre real ni tu correo.</li>
+    <li><strong>Seguridad:</strong> señales de integridad del dispositivo y de la Aplicación (Google Play Integrity) para comprobar que las peticiones vienen de la Aplicación original y evitar trampas.</li>
+    <li><strong>Diagnóstico:</strong> registros técnicos de las peticiones, para detectar errores y abusos.</li>
+  </ul>
+  <h3>Dónde se guardan</h3>
+  <p>
+    En servidores de Google Cloud, que pueden estar fuera de Colombia (por ejemplo, en Estados Unidos).
+    Al usar una cuenta aceptas esa transferencia internacional. Los datos viajan cifrados (HTTPS) y
+    cada usuario solo puede leer y modificar sus propios datos, salvo lo que se muestra en el ranking.
+  </p>
+
+  <h2>5. Para qué usamos los datos</h2>
+  <ul>
+    <li>Hacer funcionar los juegos y guardar tu progreso.</li>
+    <li>Mostrar anuncios que financian la Aplicación.</li>
+    <li>Si usas una cuenta: sincronizar tu progreso, mostrar rankings y logros, y evitar trampas y abusos.</li>
+    <li>Detectar y corregir errores.</li>
+  </ul>
+  <p>No usamos tus datos para tomar decisiones automatizadas con efectos legales sobre ti.</p>
+
+  <h2>6. Con quién se comparten</h2>
+  <ul>
+    <li><strong>Google LLC</strong>, como proveedor de anuncios (AdMob) y, cuando esté disponible, de la infraestructura de cuentas y datos (Firebase).</li>
+    <li><strong>Otros jugadores</strong>, solo tu apodo, avatar y puntajes, si participas en el ranking.</li>
+    <li><strong>Autoridades</strong>, únicamente si la ley lo exige.</li>
+  </ul>
+  <p>No vendemos ni alquilamos datos personales.</p>
+
+  <h2>7. Cuánto tiempo se guardan y cómo borrarlos</h2>
+  <ul>
+    <li><strong>Datos en el teléfono:</strong> hasta que desinstales la Aplicación o borres sus datos.</li>
+    <li><strong>Datos en la nube:</strong> mientras tengas la cuenta. Podrás borrar tu cuenta y todos sus datos desde los ajustes de la Aplicación, o escribiéndonos al correo de contacto. Los borramos en un plazo máximo de 30 días, salvo lo que la ley obligue a conservar.</li>
+    <li><strong>Datos de anuncios:</strong> los conserva Google según su política.</li>
+  </ul>
+
+  <h2>8. Seguridad</h2>
+  <p>
+    Las comunicaciones con servidores van cifradas. Cuando haya cuentas, el acceso a los datos estará
+    limitado por reglas de seguridad y solo la Aplicación original podrá usar el servicio. Ningún sistema
+    es totalmente invulnerable; si ocurriera un incidente que afecte tus datos, te avisaremos según
+    lo exija la ley.
+  </p>
+
+  <h2>9. Menores de edad</h2>
+  <p>
+    La Aplicación no está dirigida a menores de 13 años y no recopilamos a sabiendas datos personales
+    de ellos. Si eres padre, madre o tutor y crees que un menor nos dio datos a través de una cuenta,
+    escríbenos y los borraremos.
+  </p>
+
+  <h2>10. Permisos de Android</h2>
+  <ul>
+    <li><strong>Internet y estado de la red:</strong> para cargar anuncios y, cuando esté disponible, sincronizar con la nube.</li>
+    <li><strong>ID de publicidad y servicios de anuncios de Android:</strong> los añade el SDK de AdMob para mostrar y medir anuncios.</li>
+    <li><strong>Mantener activo el dispositivo y servicios en primer plano:</strong> los usan las librerías de sonido y de Google para funcionar correctamente.</li>
+  </ul>
+  <p>La vibración de la Aplicación no requiere permisos.</p>
+
+  <h2>11. Tus derechos</h2>
+  <p>
+    De acuerdo con la Ley 1581 de 2012 de Colombia y otras leyes de protección de datos aplicables,
+    puedes pedir conocer, actualizar, rectificar o borrar tus datos personales, y revocar tu autorización.
+    Escríbenos al correo de contacto y responderemos en un máximo de 15 días hábiles. También puedes
+    acudir a la Superintendencia de Industria y Comercio (SIC).
+  </p>
+
+  <h2>12. Cambios a esta política</h2>
+  <p>
+    Si cambiamos esta política, actualizaremos la fecha de arriba y, si el cambio es importante, lo
+    avisaremos dentro de la Aplicación o en las novedades de la versión en Google Play.
+  </p>
+
+  <h2>13. Contacto</h2>
+  <div class="tarjeta">
+    <p>
+      <strong>Responsable:</strong> Nicolás Rodríguez (GizmoDev), Colombia<br>
+      <strong>Correo:</strong> <a href="mailto:niquimiqui@gmail.com">niquimiqui@gmail.com</a>
+    </p>
+  </div>
+
+  <footer>© 2026 GizmoDev</footer>
+</main>
+</body>
+</html>

@@ -29,7 +29,7 @@ Sin `key.properties`, la versión de release se firma con la clave de debug, y P
 
 ## Cada versión
 
-1. Sube la versión en `pubspec.yaml`, por ejemplo de `1.2.0+3` a `1.3.0+4`. El número después del `+` tiene que subir siempre.
+1. Sube la versión en `pubspec.yaml`, por ejemplo de `1.2.0+3` a `1.4.0+4`. El número después del `+` (`versionCode`) tiene que ser mayor que el de producción (en Play Console: *Producción › versión › Paquetes de aplicación*). Ponle al release de Play Console el mismo nombre que la versión (`1.4.0`).
 2. Verifica:
 
    ```powershell
@@ -70,4 +70,18 @@ dart run flutter_launcher_icons
 ## Referencias
 
 - Textos de la ficha de Play Store: `docs/archivo/publicacion/PLAY_STORE_CONTENT.md`.
-- Política de privacidad: `privacy-policy.html`.
+- Política de privacidad: `legal/privacidad/index.html`, publicada en https://gizmodev-legal.vercel.app/privacidad (proyecto de Vercel `gizmodev-legal`).
+
+## Publicar la política de privacidad
+
+Después de editar `legal/privacidad/index.html` (y actualizar su fecha):
+
+```powershell
+cd legal
+```
+
+```powershell
+vercel deploy --prod
+```
+
+La URL no cambia, así que no hay que tocar Play Console. Si cambian los datos que usa la app, actualiza también el formulario de "Seguridad de los datos" en Play Console.
