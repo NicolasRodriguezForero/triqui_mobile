@@ -1,4 +1,4 @@
-package com.example.triqui_flutter
+package com.gizmodev.triqui
 
 import io.flutter.embedding.android.FlutterActivity
 
