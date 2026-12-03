@@ -10,11 +10,13 @@ App de juegos rápidos en Flutter que empezó como un Triqui (tic-tac-toe) para 
 
 | Ruta | Qué hay |
 | --- | --- |
-| `lib/app/` | App raíz y tema |
-| `lib/core/` | Anuncios, audio y almacenamiento (compartidos) |
-| `lib/features/` | Pantallas que no son juegos (inicio, estadísticas) |
+| `lib/app/` | App raíz y tema (`colores.dart`, `tema_app.dart`) |
+| `lib/core/` | Anuncios, audio, progreso y almacenamiento (compartidos) |
+| `lib/shared/widgets/` | Piezas de interfaz comunes a varios juegos |
+| `lib/features/` | Pantallas que no son juegos (inicio, estadísticas, ajustes) |
+| `lib/games/registro.dart` | Catálogo de juegos del inicio |
 | `lib/games/<juego>/` | Cada juego: `logica/` (Dart puro) y `ui/` |
-| `test/games/<juego>/` | Tests de la lógica de cada juego |
+| `test/` | Tests, con la misma estructura que `lib/` |
 | `docs/sistema/` | Cómo funciona todo hoy (empieza por `arquitectura.md`) |
 | `docs/publicacion/` | Cómo compilar y publicar |
 | `docs/decisiones/` | Decisiones importantes, una por archivo |
@@ -48,6 +50,7 @@ flutter test
 - Si cambias la lógica de un juego, añade o ajusta su test. La lógica no importa Flutter, para poder probarla sola.
 - Si algo no se puede cubrir con tests (anuncios, sonido, vibración), dilo y verifica a mano en el emulador o el dispositivo.
 - `AdHelper` ya usa los IDs de prueba de AdMob fuera de release; no lo cambies.
+- Usa los colores del tema (`context.colores` y `Paleta`), no colores sueltos.
 
 ## Orden y documentación
 
