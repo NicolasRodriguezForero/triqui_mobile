@@ -2,7 +2,7 @@
 
 Qué se va a construir en la app, en qué orden, cuándo se da por terminada cada fase y cuándo sale cada versión a Play Store.
 
-Actualizado: 2026-12-02
+Actualizado: 2026-12-04
 
 ## Visión
 
@@ -15,7 +15,7 @@ Una colección de juegos rápidos para pasar el rato: partidas de 30 segundos a 
 | Fase | Objetivo | Depende de | Release | Estado |
 | --- | --- | --- | --- | --- |
 | [0](#fase-0--base) | Base: estructura, interfaz y Triqui con IA | | | Hecha |
-| [1](#fase-1--identidad-visual) | Identidad visual "Juguete 3D" y nombre Focuzzle | 0 | R1 | Pendiente |
+| [1](#fase-1--identidad-visual) | Identidad visual "Juguete 3D" y nombre Focuzzle | 0 | R1 | Hecha |
 | [2](#fase-2--progreso-local) | Perfil, nivel, monedas y premio diario, guardados en el teléfono | 1 | R1 | Pendiente |
 | [3](#fase-3--seguridad-base) | Endurecer la app antes de conectarla a internet | | R1 | Pendiente |
 | [4](#fase-4--fusión) | Primer juego nuevo: Fusión | 1 | R2 | Pendiente |
@@ -51,6 +51,8 @@ Reglas para todas las fases:
 
 ## Fase 1 · Identidad visual
 
+**Estado:** hecha (2026-12-04), en la rama `mejoras/estilo-juguete-3d`.
+
 **Objetivo:** que la app se vea moderna y llamativa, con el estilo decidido en [estilo Juguete 3D](decisiones/2026-12-02-estilo-juguete-3d.md).
 
 | Tarea | Detalle |
@@ -61,6 +63,20 @@ Reglas para todas las fases:
 | Nombre Focuzzle | Ya cambiado en la app. Falta el logo con el estilo nuevo, y al publicar el R1: ficha de Play Store y política de privacidad |
 
 **Criterio de terminado:** todas las pantallas usan el estilo nuevo; capturas actualizadas en `docs/capturas/`; probada en emulador.
+
+**Resultado:**
+
+- Un solo tema morado; se quitó el modo claro.
+- Fuente Fredoka.
+- Piezas 3D compartidas, descritas en `docs/sistema/arquitectura.md`.
+- Confeti, destello y vibración al ganar y al completar el reto.
+- Icono, pantalla de arranque y logo de texto nuevos.
+- Capturas nuevas en `docs/capturas/`.
+
+**Queda para otras fases:**
+
+- La celebración al subir de nivel y el nivel y las monedas en la barra del inicio: fase 2. Por ahora la barra muestra solo la racha.
+- La ficha de Play Store y la política de privacidad: R1.
 
 ---
 

@@ -2,25 +2,24 @@
 
 Cómo está organizado el código de Focuzzle hoy.
 
-Actualizado: 2026-12-02
+Actualizado: 2026-12-04
 
 ## Capas
 
 ```text
 lib/
-├── main.dart                   # arranque: AdMob, preferencia de sonido, Provider
+├── main.dart                   # arranque: AdMob, preferencia de sonido, barras del sistema
 ├── app/
 │   ├── app.dart                # MaterialApp (tema, pantalla inicial)
 │   └── theme/
-│       ├── colores.dart        # Paleta (acentos) y ColoresApp (superficies y texto)
-│       ├── tema_app.dart       # construirTema(): ThemeData claro y oscuro
-│       └── theme_provider.dart # modo claro u oscuro guardado (oscuro por defecto)
+│       ├── colores.dart        # Tono, Paleta (acentos) y ColoresApp (superficies y texto)
+│       └── tema_app.dart       # construirTema() y la fuente de títulos (Fredoka)
 ├── core/                       # servicios compartidos por todos los juegos
 │   ├── ads/                    # IDs de AdMob y frecuencia del intersticial
 │   ├── audio/                  # efectos de sonido (se pueden apagar)
 │   ├── progreso/               # racha de días y reto del día
 │   └── storage/                # estadísticas en shared_preferences
-├── shared/widgets/             # piezas de interfaz comunes (tarjeta de juego, hoja de resultado)
+├── shared/widgets/             # piezas de interfaz comunes (ver Diseño)
 ├── features/
 │   ├── home/                   # pantalla principal con navegación inferior y pestaña de inicio
 │   ├── estadisticas/
@@ -41,12 +40,33 @@ test/                           # misma estructura que lib/
 - **Lo que comparten varios juegos va en `core/`** (servicios) o en `shared/widgets/` (interfaz).
 - **Un juego no importa archivos de otro juego.**
 - **Los colores salen del tema:** `context.colores` para superficies y texto, `Paleta` para los acentos. Nada de colores sueltos en las pantallas.
+- **Botones y tarjetas son piezas 3D** (`Boton3D`, `Pieza3D`), no los botones de Material.
 
 ## Diseño
 
-- Oscuro por defecto, con modo claro en Ajustes.
-- Cada juego tiene un color de acento (`Paleta`) y su color de texto oscuro para escribir encima.
-- En Triqui, X es coral y O es turquesa.
+Estilo "Juguete 3D" (ver [la decisión](../decisiones/2026-12-02-estilo-juguete-3d.md)).
+
+- **Un solo tema:** fondo morado profundo con un patrón sutil de figuras. No hay modo claro.
+- **Colores:** cada acento es un `Tono` con tres colores: el color, su sombra 3D (el mismo, más oscuro) y el color del texto encima. Hay cuatro: coral, turquesa, ámbar y violeta, uno por juego. `ColoresApp.neutro` y `ColoresApp.plano` son los tonos de las piezas sin acento.
+- **Fuente:** Fredoka (en `assets/fonts/`, licencia OFL) para títulos, números y botones. El texto corrido usa la fuente del sistema.
+- **En Triqui** X es coral y O es turquesa.
+
+Piezas en `lib/shared/widgets/`:
+
+| Pieza | Para qué |
+| --- | --- |
+| `Pieza3D` | Base: color con sombra inferior; si se puede tocar, se hunde y vibra un poco |
+| `Boton3D` | Botón grueso con icono y texto; sin `onPressed` se ve apagado |
+| `SelectorJuguete` | Opciones en una canaleta; la elegida sale como pieza 3D |
+| `FondoJuguete` | Fondo morado con patrón |
+| `LogoFocuzzle` | Logo de texto |
+| `TarjetaJuego` | Tarjeta del catálogo de inicio |
+| `HojaResultado` | Resultado de una partida (`mostrarHojaResultado`) |
+| `Celebracion`, `ConfetiAnimado`, `Resplandor` | Confeti, destello y vibración de celebración |
+
+**Celebraciones:** solo al ganar (en Triqui, cuando gana una persona, no la IA) y al completar el reto del día, que lleva más confeti y una insignia en la hoja de resultado. Desde la fase 2 también al subir de nivel. Si el teléfono tiene las animaciones desactivadas, solo vibra.
+
+**Icono y arranque:** ver la sección "Icono" de `docs/publicacion/guia.md`.
 
 Capturas de referencia en `docs/capturas/`.
 
@@ -78,12 +98,13 @@ Capturas de referencia en `docs/capturas/`.
 
 | Clave | Qué guarda |
 | --- | --- |
-| `isDarkMode` | Tema (por defecto oscuro) |
 | `sonido_activo` | Sonido encendido (por defecto sí) |
 | `x_wins`, `o_wins`, `draws` | Partidas de 2 jugadores |
 | `ia_victorias`, `ia_derrotas`, `ia_empates` | Partidas contra la IA |
 | `progreso_racha`, `progreso_ultimo_dia` | Racha |
 | `progreso_dia_reto`, `progreso_victorias_reto` | Reto del día |
+
+Las instalaciones de antes del 2026-12-04 pueden tener `isDarkMode`, del modo claro que ya no existe; no se usa.
 
 ## Versión
 
