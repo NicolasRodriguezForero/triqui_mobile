@@ -52,7 +52,7 @@ class EstadisticasTab extends StatelessWidget {
         const SizedBox(height: 20),
         _Seccion(
           titulo: 'Contra la IA',
-          subtitulo: '${e.partidasIa} partidas',
+          subtitulo: _partidas(e.partidasIa),
           valores: [
             ('Ganadas', e.victoriasIa, Paleta.turquesa.color),
             ('Perdidas', e.derrotasIa, Paleta.coral.color),
@@ -62,7 +62,7 @@ class EstadisticasTab extends StatelessWidget {
         const SizedBox(height: 16),
         _Seccion(
           titulo: '2 jugadores',
-          subtitulo: '${e.partidasDosJugadores} partidas',
+          subtitulo: _partidas(e.partidasDosJugadores),
           valores: [
             ('Gana X', e.victoriasX, Paleta.fichaX.color),
             ('Gana O', e.victoriasO, Paleta.fichaO.color),
@@ -79,6 +79,8 @@ class EstadisticasTab extends StatelessWidget {
     );
   }
 }
+
+String _partidas(int n) => n == 1 ? '1 partida' : '$n partidas';
 
 // Métrica destacada: tarjeta 3D del color del dato
 class _Metrica extends StatelessWidget {

@@ -22,6 +22,8 @@ Future<AccionResultado?> mostrarHojaResultado(
 }) {
   return showModalBottomSheet<AccionResultado>(
     context: context,
+    // Deja crecer la hoja más allá de 9/16 de la pantalla cuando hay celebración
+    isScrollControlled: true,
     builder: (context) {
       final c = context.colores;
       final sinAnimaciones =
@@ -44,7 +46,7 @@ Future<AccionResultado?> mostrarHojaResultado(
           mainAxisSize: MainAxisSize.min,
           children: [
             celebrar
-                ? Resplandor(color: tono.color, tamano: 130, child: iconoPieza)
+                ? Resplandor(color: tono.color, tamano: 170, child: iconoPieza)
                 : iconoPieza,
             const SizedBox(height: 12),
             Text(titulo,
@@ -69,11 +71,15 @@ Future<AccionResultado?> mostrarHojaResultado(
                   children: [
                     const Icon(Icons.verified_rounded, size: 20),
                     const SizedBox(width: 6),
-                    Text(logro,
-                        style: const TextStyle(
-                            fontFamily: fuenteTitulos,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700)),
+                    // Flexible: con letra grande el texto pasa a otra línea
+                    Flexible(
+                      child: Text(logro,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontFamily: fuenteTitulos,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700)),
+                    ),
                   ],
                 ),
               ),
@@ -126,17 +132,20 @@ Future<AccionResultado?> mostrarHojaResultado(
         ),
       );
 
+      // Con scroll por si la pantalla es muy baja
       return SafeArea(
-        child: Stack(
-          children: [
-            contenido,
-            if (celebrar && !sinAnimaciones)
-              const Positioned.fill(
-                child: IgnorePointer(
-                  child: ConfetiAnimado(cantidad: 60, destello: false),
+        child: SingleChildScrollView(
+          child: Stack(
+            children: [
+              contenido,
+              if (celebrar && !sinAnimaciones)
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: ConfetiAnimado(cantidad: 60, destello: false),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     },

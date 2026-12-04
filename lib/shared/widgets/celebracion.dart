@@ -42,12 +42,22 @@ class Celebracion {
   }
 }
 
+// Cada papelito sale disparado desde el centro en una dirección al azar
+// (un poco hacia arriba) y luego cae por la gravedad.
 class _Particula {
-  _Particula(Random r)
-      : x = r.nextDouble(),
-        retraso = r.nextDouble() * 0.25,
-        velocidadX = (r.nextDouble() - 0.5) * 0.5,
-        velocidadY = 0.25 + r.nextDouble() * 0.45,
+  factory _Particula(Random r) {
+    final angulo = r.nextDouble() * pi * 2;
+    final fuerza = 0.25 + r.nextDouble() * 0.55;
+    return _Particula._(
+      r,
+      velocidadX: cos(angulo) * fuerza * 0.8,
+      velocidadY: sin(angulo) * fuerza - 0.55,
+    );
+  }
+
+  _Particula._(Random r, {required this.velocidadX, required this.velocidadY})
+      : x = 0.5 + (r.nextDouble() - 0.5) * 0.1,
+        retraso = r.nextDouble() * 0.08,
         giro = (r.nextDouble() - 0.5) * 14,
         fase = r.nextDouble() * pi * 2,
         ancho = 6 + r.nextDouble() * 6,
@@ -166,9 +176,10 @@ class _ConfetiPainter extends CustomPainter {
     for (final p in particulas) {
       final tp = ((t - p.retraso) / (1 - p.retraso)).clamp(0.0, 1.0);
       if (tp <= 0) continue;
-      // Caída con gravedad y un vaivén lateral, como papel
-      final y = -0.08 + p.velocidadY * tp + 0.9 * tp * tp;
-      final x = p.x + p.velocidadX * tp + sin(tp * 9 + p.fase) * 0.015;
+      // Estallido con freno del aire, caída con gravedad y vaivén de papel
+      final avance = tp * (1 - 0.45 * tp);
+      final y = 0.38 + p.velocidadY * avance + 1.3 * tp * tp;
+      final x = p.x + p.velocidadX * avance + sin(tp * 9 + p.fase) * 0.015;
       final opacidad = tp > 0.75 ? (1 - tp) / 0.25 : 1.0;
 
       pintura.color = p.color.withValues(alpha: opacidad);
@@ -256,8 +267,13 @@ class _ResplandorState extends State<Resplandor>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(colors: [
-                    widget.color.withValues(alpha: 0.55 + v * 0.2),
+                    widget.color.withValues(alpha: 0.75 + v * 0.25),
+                    widget.color.withValues(alpha: 0.3 + v * 0.1),
                     widget.color.withValues(alpha: 0),
+                  ], stops: const [
+                    0,
+                    0.45,
+                    1
                   ]),
                 ),
               );
