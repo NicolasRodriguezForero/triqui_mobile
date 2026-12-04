@@ -11,23 +11,20 @@ dependencies:
   flutter:
     sdk: flutter
   
-  # Material Design (UI components de Google)
-  cupertino_icons: ^1.0.2
-  
   # Google AdMob para anuncios
-  google_mobile_ads: ^5.1.0
+  google_mobile_ads: ^9.2.0
   
   # Para almacenar contador de victorias
-  shared_preferences: ^2.2.2
+  shared_preferences: ^2.5.6
   
   # Para reproducir sonidos
-  audioplayers: ^5.2.1
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
-  flutter_launcher_icons: ^0.13.1
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
   android: true

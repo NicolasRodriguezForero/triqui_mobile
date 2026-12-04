@@ -38,7 +38,7 @@ class _BannerAnuncioState extends State<BannerAnuncio> {
 
   Future<void> _cargar(int ancho) async {
     final tamano =
-        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ancho);
+        await AdSize.getLargeAnchoredAdaptiveBannerAdSize(ancho);
     if (!mounted || tamano == null) return;
     _altoConocido = tamano.height.toDouble();
     _anchoConocido = ancho;
