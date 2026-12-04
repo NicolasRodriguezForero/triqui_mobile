@@ -61,11 +61,22 @@ Sin `key.properties`, la versión de release se firma con la clave de debug, y P
 
 ## Icono
 
-El icono sale de `assets/icon/triqui_icon.png`. Para regenerarlo:
+El icono se dibuja con `tool/generar_icono.py` (necesita Python con Pillow). El script crea:
+
+- `assets/icon/focuzzle_icon.png` y `assets/icon/focuzzle_icon_frente.png`: icono completo y primer plano del icono adaptativo.
+- `android/app/src/main/res/drawable-nodpi/arranque.png` y `arranque_v31.png`: marca de la pantalla de arranque (Android 11 y anteriores, y Android 12 en adelante).
+
+Para regenerarlo todo:
+
+```powershell
+python tool/generar_icono.py .
+```
 
 ```powershell
 dart run flutter_launcher_icons
 ```
+
+El fondo del icono adaptativo y de la pantalla de arranque es el morado de la app (`#1C1140`).
 
 ## Referencias
 

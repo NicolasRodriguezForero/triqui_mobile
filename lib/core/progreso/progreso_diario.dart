@@ -85,7 +85,8 @@ class ProgresoDiario {
     );
   }
 
-  static Future<EstadoProgreso> registrarPartida({required bool victoria}) async {
+  static Future<EstadoProgreso> registrarPartida(
+      {required bool victoria}) async {
     final nuevo =
         (await cargar()).registrarPartida(DateTime.now(), victoria: victoria);
     final prefs = await SharedPreferences.getInstance();

@@ -5,12 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../../app/theme/colores.dart';
+import '../../../app/theme/tema_app.dart';
 import '../../../core/ads/ad_helper.dart';
 import '../../../core/ads/frecuencia_intersticial.dart';
 import '../../../core/audio/sound_helper.dart';
 import '../../../core/progreso/progreso_diario.dart';
 import '../../../core/storage/game_stats.dart';
+import '../../../shared/widgets/celebracion.dart';
+import '../../../shared/widgets/fondo_juguete.dart';
 import '../../../shared/widgets/hoja_resultado.dart';
+import '../../../shared/widgets/pieza_3d.dart';
+import '../../../shared/widgets/selector_juguete.dart';
 import '../logica/triqui_ia.dart';
 import '../logica/triqui_logica.dart';
 import 'tablero_triqui.dart';
@@ -45,6 +50,8 @@ class _TriquiScreenState extends State<TriquiScreen> {
   Timer? _temporizadorIa;
   Timer? _temporizadorFin;
   EstadoProgreso _progreso = const EstadoProgreso();
+  // La última partida completó el reto del día (para celebrarlo en el resultado)
+  bool _retoRecienCompletado = false;
 
   BannerAd? _bannerAd;
   bool _bannerCargado = false;
@@ -57,6 +64,7 @@ class _TriquiScreenState extends State<TriquiScreen> {
   @override
   void initState() {
     super.initState();
+    _cargarProgreso();
     if (AdHelper.disponibles) {
       _cargarBanner();
       _cargarIntersticial();
@@ -70,6 +78,11 @@ class _TriquiScreenState extends State<TriquiScreen> {
     _bannerAd?.dispose();
     _intersticial?.dispose();
     super.dispose();
+  }
+
+  Future<void> _cargarProgreso() async {
+    final progreso = await ProgresoDiario.cargar();
+    if (mounted) _progreso = progreso;
   }
 
   // ---------- Partida ----------
@@ -98,8 +111,7 @@ class _TriquiScreenState extends State<TriquiScreen> {
     _temporizadorIa?.cancel();
     _temporizadorIa = Timer(const Duration(milliseconds: 450), () {
       if (!mounted) return;
-      final indice =
-          _ia.elegirJugada(_logica.tablero, _maquina, _dificultad);
+      final indice = _ia.elegirJugada(_logica.tablero, _maquina, _dificultad);
       setState(() => _iaPensando = false);
       _jugar(indice);
     });
@@ -155,8 +167,12 @@ class _TriquiScreenState extends State<TriquiScreen> {
   Future<void> _terminarPartida() async {
     final ganador = _logica.ganador;
 
+    final ganoHumano = _contraIa && ganador == _humano;
+    // Se celebra cuando gana una persona; si gana la IA, solo vibra
+    final celebrar = ganador != null && (!_contraIa || ganoHumano);
+
     if (ganador != null) {
-      HapticFeedback.heavyImpact();
+      if (!celebrar) HapticFeedback.heavyImpact();
       SoundHelper.playVictory();
       _puntos[ganador] = _puntos[ganador]! + 1;
     } else {
@@ -166,7 +182,6 @@ class _TriquiScreenState extends State<TriquiScreen> {
     }
     setState(() {});
 
-    final ganoHumano = _contraIa && ganador == _humano;
     if (_contraIa) {
       GameStats.registrarContraIa(
         ganador == null
@@ -177,9 +192,14 @@ class _TriquiScreenState extends State<TriquiScreen> {
       GameStats.registrarDosJugadores(ganador);
     }
     final mostrarAnuncio = FrecuenciaIntersticial.registrarPartida();
-    final progreso = await ProgresoDiario.registrarPartida(victoria: ganoHumano);
+    final ahora = DateTime.now();
+    final retoAntes = _progreso.retoCompletado(ahora);
+    final progreso =
+        await ProgresoDiario.registrarPartida(victoria: ganoHumano);
     if (!mounted) return;
     _progreso = progreso;
+    _retoRecienCompletado = !retoAntes && progreso.retoCompletado(ahora);
+    if (celebrar) Celebracion.mostrar(context, grande: _retoRecienCompletado);
 
     // Dejar ver la jugada final antes de mostrar el resultado
     _temporizadorFin?.cancel();
@@ -201,33 +221,28 @@ class _TriquiScreenState extends State<TriquiScreen> {
     final String titulo;
     final String subtitulo;
     final IconData icono;
-    final Color color;
-    final Color colorTexto;
+    final Tono tono;
 
     if (ganador == null) {
       titulo = 'Empate';
       subtitulo = 'Nadie cedió ni una casilla';
       icono = Icons.handshake_rounded;
-      color = Paleta.ambar;
-      colorTexto = Paleta.sobreAmbar;
+      tono = Paleta.ambar;
     } else if (_contraIa && ganador == _humano) {
       titulo = '¡Ganaste!';
       subtitulo = 'Le ganaste a la IA en ${_dificultad.nombre.toLowerCase()}';
       icono = Icons.emoji_events_rounded;
-      color = Paleta.fichaX;
-      colorTexto = Paleta.sobreCoral;
+      tono = Paleta.fichaX;
     } else if (_contraIa) {
       titulo = 'Ganó la IA';
       subtitulo = 'La próxima es tuya';
       icono = Icons.smart_toy_rounded;
-      color = Paleta.fichaO;
-      colorTexto = Paleta.sobreTurquesa;
+      tono = Paleta.fichaO;
     } else {
       titulo = 'Ganó $ganador';
       subtitulo = 'En ${_logica.jugadas} jugadas';
       icono = Icons.emoji_events_rounded;
-      color = ganador == 'X' ? Paleta.fichaX : Paleta.fichaO;
-      colorTexto = ganador == 'X' ? Paleta.sobreCoral : Paleta.sobreTurquesa;
+      tono = ganador == 'X' ? Paleta.fichaX : Paleta.fichaO;
     }
 
     final metricas = _contraIa
@@ -250,9 +265,10 @@ class _TriquiScreenState extends State<TriquiScreen> {
       titulo: titulo,
       subtitulo: subtitulo,
       icono: icono,
-      color: color,
-      colorTexto: colorTexto,
+      tono: tono,
       metricas: metricas,
+      celebrar: ganador != null && !(_contraIa && ganador == _maquina),
+      logro: _retoRecienCompletado ? '¡Reto del día completado!' : null,
     );
     if (!mounted) return;
     switch (accion) {
@@ -349,6 +365,7 @@ class _TriquiScreenState extends State<TriquiScreen> {
     final turno = _terminada ? null : _logica.jugadorActual;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Triqui'),
         actions: [
@@ -364,134 +381,137 @@ class _TriquiScreenState extends State<TriquiScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _TarjetaJugador(
-                            simbolo: 'X',
-                            nombre: _contraIa ? 'Tú' : 'Jugador X',
-                            puntos: _puntos['X']!,
-                            color: Paleta.fichaX,
-                            activo: turno == 'X',
+      body: FondoJuguete(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _TarjetaJugador(
+                              simbolo: 'X',
+                              nombre: _contraIa ? 'Tú' : 'Jugador X',
+                              puntos: _puntos['X']!,
+                              tono: Paleta.fichaX,
+                              activo: turno == 'X',
+                            ),
                           ),
-                        ),
-                        SizedBox(
-                          width: 64,
-                          child: Column(
-                            children: [
-                              Text('$_empates',
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700)),
-                              Text('empates',
-                                  style: TextStyle(
-                                      fontSize: 11, color: c.textoSuave)),
-                            ],
+                          SizedBox(
+                            width: 64,
+                            child: Column(
+                              children: [
+                                Text('$_empates',
+                                    style: const TextStyle(
+                                        fontFamily: fuenteTitulos,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w700)),
+                                Text('empates',
+                                    style: TextStyle(
+                                        fontSize: 12, color: c.textoSuave)),
+                              ],
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: _TarjetaJugador(
-                            simbolo: 'O',
-                            nombre: _contraIa
-                                ? 'IA · ${_dificultad.nombre}'
-                                : 'Jugador O',
-                            puntos: _puntos['O']!,
-                            color: Paleta.fichaO,
-                            activo: turno == 'O',
+                          Expanded(
+                            child: _TarjetaJugador(
+                              simbolo: 'O',
+                              nombre: _contraIa
+                                  ? 'IA · ${_dificultad.nombre}'
+                                  : 'Jugador O',
+                              puntos: _puntos['O']!,
+                              tono: Paleta.fichaO,
+                              activo: turno == 'O',
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    // Sin AnimatedSwitcher: con jugadas rápidas el mismo texto
-                    // volvía antes de terminar la transición (claves duplicadas)
-                    Text(
-                      _textoEstado,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 14),
-                    Expanded(
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: AspectRatio(
-                            aspectRatio: 1,
-                            child: TableroTriqui(
-                              tablero: _logica.tablero,
-                              combinacionGanadora:
-                                  _logica.combinacionGanadora,
-                              terminada: _terminada,
-                              onTocar: _tocarCasilla,
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      // Sin AnimatedSwitcher: con jugadas rápidas el mismo texto
+                      // volvía antes de terminar la transición (claves duplicadas)
+                      Text(
+                        _textoEstado,
+                        style: const TextStyle(
+                            fontFamily: fuenteTitulos,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 14),
+                      Expanded(
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: TableroTriqui(
+                                tablero: _logica.tablero,
+                                combinacionGanadora:
+                                    _logica.combinacionGanadora,
+                                terminada: _terminada,
+                                onTocar: _tocarCasilla,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    _SelectorModo(
-                      modo: _modo,
-                      dificultad: _dificultad,
-                      onModo: _cambiarModo,
-                      onDificultad: _cambiarDificultad,
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _logica.puedeDeshacer && !_iaPensando
-                                ? _deshacer
-                                : null,
-                            icon: const Icon(Icons.undo_rounded),
-                            label: const Text('Deshacer'),
+                      const SizedBox(height: 14),
+                      _SelectorModo(
+                        modo: _modo,
+                        dificultad: _dificultad,
+                        onModo: _cambiarModo,
+                        onDificultad: _cambiarDificultad,
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Boton3D(
+                              texto: 'Deshacer',
+                              icono: Icons.undo_rounded,
+                              alto: 50,
+                              onPressed: _logica.puedeDeshacer && !_iaPensando
+                                  ? _deshacer
+                                  : null,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _terminada
-                              ? FilledButton.icon(
-                                  style: FilledButton.styleFrom(
-                                    minimumSize: const Size.fromHeight(48),
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(14)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _terminada
+                                ? Boton3D(
+                                    texto: 'Revancha',
+                                    icono: Icons.replay_rounded,
+                                    alto: 50,
+                                    tono: Paleta.violeta,
+                                    onPressed: () =>
+                                        _nuevaPartida(alternarInicio: true),
+                                  )
+                                : Boton3D(
+                                    texto: 'Reiniciar',
+                                    icono: Icons.refresh_rounded,
+                                    alto: 50,
+                                    onPressed: () =>
+                                        _nuevaPartida(alternarInicio: false),
                                   ),
-                                  onPressed: () =>
-                                      _nuevaPartida(alternarInicio: true),
-                                  icon: const Icon(Icons.replay_rounded),
-                                  label: const Text('Revancha'),
-                                )
-                              : OutlinedButton.icon(
-                                  onPressed: () =>
-                                      _nuevaPartida(alternarInicio: false),
-                                  icon: const Icon(Icons.refresh_rounded),
-                                  label: const Text('Reiniciar'),
-                                ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                  ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (_bannerCargado && _bannerAd != null)
-              SizedBox(
-                height: _bannerAd!.size.height.toDouble(),
-                width: _bannerAd!.size.width.toDouble(),
-                child: AdWidget(ad: _bannerAd!),
-              ),
-          ],
+              if (_bannerCargado && _bannerAd != null)
+                SizedBox(
+                  height: _bannerAd!.size.height.toDouble(),
+                  width: _bannerAd!.size.width.toDouble(),
+                  child: AdWidget(ad: _bannerAd!),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -503,44 +523,55 @@ class _TarjetaJugador extends StatelessWidget {
     required this.simbolo,
     required this.nombre,
     required this.puntos,
-    required this.color,
+    required this.tono,
     required this.activo,
   });
 
   final String simbolo;
   final String nombre;
   final int puntos;
-  final Color color;
+  final Tono tono;
   final bool activo;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colores;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: activo ? color.withValues(alpha: 0.12) : c.superficie,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: activo ? color : c.borde, width: 1.5),
-      ),
+    // Quien tiene el turno se ve del color de su ficha
+    final fondo = activo ? tono : c.plano;
+    final colorSimbolo = activo ? tono.sobre : tono.color;
+    final colorNombre =
+        activo ? tono.sobre.withValues(alpha: 0.85) : c.textoSuave;
+
+    return Pieza3D(
+      tono: fondo,
+      radio: 18,
+      profundidad: 4,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
           Text(simbolo,
               style: TextStyle(
-                  fontSize: 24, fontWeight: FontWeight.w800, color: color)),
-          const SizedBox(width: 10),
+                  fontFamily: fuenteTitulos,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: colorSimbolo)),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               nombre,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: c.textoSuave),
+              style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: colorNombre),
             ),
           ),
           Text('$puntos',
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              style: const TextStyle(
+                  fontFamily: fuenteTitulos,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -562,52 +593,31 @@ class _SelectorModo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final estilo = SegmentedButton.styleFrom(
-      visualDensity: VisualDensity.compact,
-      selectedBackgroundColor: Paleta.violeta,
-      selectedForegroundColor: Paleta.sobreVioleta,
-    );
-
     return Column(
       children: [
-        SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<ModoTriqui>(
-            style: estilo,
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(
-                value: ModoTriqui.contraIa,
-                icon: Icon(Icons.smart_toy_outlined),
-                label: Text('Contra la IA'),
-              ),
-              ButtonSegment(
-                value: ModoTriqui.dosJugadores,
-                icon: Icon(Icons.people_outline_rounded),
-                label: Text('2 jugadores'),
-              ),
-            ],
-            selected: {modo},
-            onSelectionChanged: (s) => onModo(s.first),
-          ),
+        SelectorJuguete<ModoTriqui>(
+          valor: modo,
+          onCambio: onModo,
+          opciones: const [
+            OpcionSelector(ModoTriqui.contraIa, 'Contra la IA',
+                icono: Icons.smart_toy_rounded),
+            OpcionSelector(ModoTriqui.dosJugadores, '2 jugadores',
+                icono: Icons.people_rounded),
+          ],
         ),
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
           child: modo == ModoTriqui.contraIa
               ? Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<Dificultad>(
-                      style: estilo,
-                      showSelectedIcon: false,
-                      segments: [
-                        for (final d in Dificultad.values)
-                          ButtonSegment(value: d, label: Text(d.nombre)),
-                      ],
-                      selected: {dificultad},
-                      onSelectionChanged: (s) => onDificultad(s.first),
-                    ),
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SelectorJuguete<Dificultad>(
+                    valor: dificultad,
+                    onCambio: onDificultad,
+                    tono: Paleta.turquesa,
+                    opciones: [
+                      for (final d in Dificultad.values)
+                        OpcionSelector(d, d.nombre),
+                    ],
                   ),
                 )
               : const SizedBox(width: double.infinity),

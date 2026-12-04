@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/colores.dart';
+import '../../app/theme/tema_app.dart';
 import '../../core/storage/game_stats.dart';
+import '../../shared/widgets/pieza_3d.dart';
 
 // Pestaña de estadísticas de Triqui
 class EstadisticasTab extends StatelessWidget {
@@ -33,83 +35,89 @@ class EstadisticasTab extends StatelessWidget {
                 etiqueta: 'Racha',
                 valor: '$racha',
                 icono: Icons.local_fire_department_rounded,
-                color: Paleta.ambar,
+                tono: Paleta.ambar,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: _Metrica(
                 etiqueta: 'Victorias vs IA',
                 valor: '${e.porcentajeVictoriasIa}%',
                 icono: Icons.emoji_events_rounded,
-                color: Paleta.violeta,
+                tono: Paleta.violeta,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         _Seccion(
           titulo: 'Contra la IA',
-          subtitulo: '${e.partidasIa} partidas',
+          subtitulo: _partidas(e.partidasIa),
           valores: [
-            ('Ganadas', e.victoriasIa, Paleta.turquesa),
-            ('Perdidas', e.derrotasIa, Paleta.coral),
+            ('Ganadas', e.victoriasIa, Paleta.turquesa.color),
+            ('Perdidas', e.derrotasIa, Paleta.coral.color),
             ('Empates', e.empatesIa, null),
           ],
         ),
         const SizedBox(height: 16),
         _Seccion(
           titulo: '2 jugadores',
-          subtitulo: '${e.partidasDosJugadores} partidas',
+          subtitulo: _partidas(e.partidasDosJugadores),
           valores: [
-            ('Gana X', e.victoriasX, Paleta.fichaX),
-            ('Gana O', e.victoriasO, Paleta.fichaO),
+            ('Gana X', e.victoriasX, Paleta.fichaX.color),
+            ('Gana O', e.victoriasO, Paleta.fichaO.color),
             ('Empates', e.empates, null),
           ],
         ),
         const SizedBox(height: 28),
-        OutlinedButton.icon(
+        Boton3D(
+          texto: 'Borrar estadísticas',
+          icono: Icons.restart_alt_rounded,
           onPressed: onReiniciar,
-          icon: const Icon(Icons.restart_alt_rounded),
-          label: const Text('Borrar estadísticas'),
         ),
       ],
     );
   }
 }
 
+String _partidas(int n) => n == 1 ? '1 partida' : '$n partidas';
+
+// Métrica destacada: tarjeta 3D del color del dato
 class _Metrica extends StatelessWidget {
   const _Metrica({
     required this.etiqueta,
     required this.valor,
     required this.icono,
-    required this.color,
+    required this.tono,
   });
 
   final String etiqueta;
   final String valor;
   final IconData icono;
-  final Color color;
+  final Tono tono;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colores;
-    return Container(
+    return Pieza3D(
+      tono: tono,
+      radio: 22,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.superficie,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.borde),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icono, color: color),
-          const SizedBox(height: 12),
+          Icon(icono, size: 26),
+          const SizedBox(height: 10),
           Text(valor,
-              style:
-                  const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
-          Text(etiqueta, style: TextStyle(fontSize: 12, color: c.textoSuave)),
+              style: const TextStyle(
+                  fontFamily: fuenteTitulos,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1)),
+          Text(etiqueta,
+              style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: tono.sobre.withValues(alpha: 0.85))),
         ],
       ),
     );
@@ -130,24 +138,19 @@ class _Seccion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colores;
-    return Container(
+    return Pieza3D(
+      tono: c.plano,
+      radio: 22,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: c.superficie,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.borde),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(titulo,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(titulo, style: Theme.of(context).textTheme.titleMedium),
               const Spacer(),
               Text(subtitulo,
-                  style: TextStyle(fontSize: 12, color: c.textoSuave)),
+                  style: TextStyle(fontSize: 12.5, color: c.textoSuave)),
             ],
           ),
           const SizedBox(height: 14),
@@ -160,15 +163,15 @@ class _Seccion extends StatelessWidget {
                       Text(
                         '$valor',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontFamily: fuenteTitulos,
+                          fontSize: 28,
                           fontWeight: FontWeight.w700,
                           color: color ?? c.texto,
                         ),
                       ),
-                      const SizedBox(height: 2),
                       Text(etiqueta,
                           style:
-                              TextStyle(fontSize: 12, color: c.textoSuave)),
+                              TextStyle(fontSize: 12.5, color: c.textoSuave)),
                     ],
                   ),
                 ),

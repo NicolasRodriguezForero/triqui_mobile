@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/colores.dart';
+import '../../app/theme/tema_app.dart';
 import '../../core/progreso/progreso_diario.dart';
 import '../../games/registro.dart';
+import '../../shared/widgets/logo_focuzzle.dart';
+import '../../shared/widgets/pieza_3d.dart';
 import '../../shared/widgets/tarjeta_juego.dart';
 
-// Pestaña de inicio: racha, reto del día y catálogo de juegos
+// Pestaña de inicio: logo con la barra de estado (racha; nivel y monedas
+// llegan en la fase 2), reto del día y catálogo de juegos
 class InicioTab extends StatelessWidget {
   const InicioTab({
     super.key,
@@ -35,19 +39,28 @@ class InicioTab extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Juegos rápidos',
-                            style: TextStyle(color: c.textoSuave, fontSize: 13)),
-                        Text('Focuzzle',
-                            style: Theme.of(context).textTheme.headlineMedium),
+                            style: TextStyle(
+                                color: c.textoSuave,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500)),
+                        const LogoFocuzzle(),
                       ],
                     ),
                   ),
-                  _ChipRacha(racha: racha),
+                  ChipEstado(
+                    icono: Icons.local_fire_department_rounded,
+                    texto: '$racha',
+                    tono: racha > 0 ? Paleta.ambar : c.neutro,
+                    descripcion: racha == 1
+                        ? 'Racha: 1 día seguido jugando'
+                        : 'Racha: $racha días seguidos jugando',
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
               _TarjetaReto(progreso: progreso, ahora: ahora),
               const SizedBox(height: 28),
-              Text('Juegos', style: Theme.of(context).textTheme.titleMedium),
+              Text('Juegos', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 12),
             ],
           ),
@@ -57,9 +70,9 @@ class InicioTab extends StatelessWidget {
           sliver: SliverGrid.builder(
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.05,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: 1.0,
             ),
             itemCount: juegos.length,
             itemBuilder: (context, i) => TarjetaJuego(
@@ -73,39 +86,47 @@ class InicioTab extends StatelessWidget {
   }
 }
 
-class _ChipRacha extends StatelessWidget {
-  const _ChipRacha({required this.racha});
+// Pastilla 3D de la barra de estado del inicio (racha, y luego nivel y monedas)
+class ChipEstado extends StatelessWidget {
+  const ChipEstado({
+    super.key,
+    required this.icono,
+    required this.texto,
+    required this.tono,
+    required this.descripcion,
+  });
 
-  final int racha;
+  final IconData icono;
+  final String texto;
+  final Tono tono;
+  final String descripcion;
 
   @override
   Widget build(BuildContext context) {
-    final activa = racha > 0;
-    final c = context.colores;
-    final oscuro = Theme.of(context).brightness == Brightness.dark;
-    // En modo claro el ámbar puro se lee mal sobre fondo claro
-    final ambar = oscuro ? Paleta.ambar : const Color(0xFFB45309);
-    final color = activa ? ambar : c.textoSuave;
-
     return Tooltip(
-      message: 'Días seguidos jugando',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: activa ? Paleta.ambar.withValues(alpha: 0.14) : c.superficie,
-          borderRadius: BorderRadius.circular(99),
-          border: activa ? null : Border.all(color: c.borde),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.local_fire_department_rounded, size: 18, color: color),
-            const SizedBox(width: 4),
-            Text(
-              racha == 1 ? '1 día' : '$racha días',
-              style: TextStyle(color: color, fontWeight: FontWeight.w600),
-            ),
-          ],
+      message: descripcion,
+      child: Semantics(
+        label: descripcion,
+        excludeSemantics: true,
+        child: Pieza3D(
+          tono: tono,
+          radio: 99,
+          profundidad: 3,
+          padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icono, size: 20),
+              const SizedBox(width: 4),
+              Text(
+                texto,
+                style: const TextStyle(
+                    fontFamily: fuenteTitulos,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -123,14 +144,14 @@ class _TarjetaReto extends StatelessWidget {
     const meta = EstadoProgreso.metaReto;
     final hechas = progreso.victoriasRetoHoy(ahora);
     final completo = progreso.retoCompletado(ahora);
-    const texto = Paleta.sobreVioleta;
+    const tono = Paleta.violeta;
+    final texto = tono.sobre;
 
-    return Container(
+    return Pieza3D(
+      tono: tono,
+      radio: 24,
+      profundidad: 6,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Paleta.violeta,
-        borderRadius: BorderRadius.circular(22),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -138,34 +159,84 @@ class _TarjetaReto extends StatelessWidget {
             children: [
               Text('Reto del día',
                   style: TextStyle(
-                      color: texto.withValues(alpha: 0.8), fontSize: 13)),
+                      fontFamily: fuenteTitulos,
+                      color: texto.withValues(alpha: 0.85),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600)),
               const Spacer(),
               if (completo)
-                const Icon(Icons.check_circle_rounded, color: texto, size: 20),
+                Icon(Icons.verified_rounded,
+                    color: Paleta.ambar.color, size: 24),
             ],
           ),
-          const SizedBox(height: 4),
-          const Text(
+          const SizedBox(height: 2),
+          Text(
             'Gánale $meta partidas de Triqui a la IA',
             style: TextStyle(
-                color: texto, fontSize: 18, fontWeight: FontWeight.w700),
+                fontFamily: fuenteTitulos,
+                color: texto,
+                fontSize: 21,
+                fontWeight: FontWeight.w700,
+                height: 1.15),
           ),
           const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: hechas / meta,
-              minHeight: 8,
-              backgroundColor: texto.withValues(alpha: 0.18),
-              valueColor: const AlwaysStoppedAnimation(texto),
-            ),
-          ),
+          _BarraProgreso(valor: hechas / meta, tono: tono),
           const SizedBox(height: 8),
           Text(
             completo ? '¡Reto completado!' : '$hechas de $meta',
-            style: const TextStyle(color: texto, fontSize: 13),
+            style: TextStyle(
+                fontFamily: fuenteTitulos,
+                color: texto,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// Barra de progreso gruesa: canaleta hundida con relleno ámbar
+class _BarraProgreso extends StatelessWidget {
+  const _BarraProgreso({required this.valor, required this.tono});
+
+  final double valor;
+  final Tono tono;
+
+  @override
+  Widget build(BuildContext context) {
+    const relleno = Paleta.ambar;
+    return Container(
+      height: 16,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: tono.sombra,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: AnimatedFractionallySizedBox(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOutBack,
+          widthFactor: valor.clamp(0.0, 1.0),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(99),
+              // Franja inferior más oscura para darle volumen al relleno
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  relleno.color,
+                  relleno.color,
+                  relleno.sombra,
+                  relleno.sombra,
+                ],
+                stops: const [0, 0.65, 0.65, 1],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
