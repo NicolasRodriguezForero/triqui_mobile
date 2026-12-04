@@ -48,21 +48,30 @@ class TarjetaJuego extends StatelessWidget {
                     size: 28,
                     color: disponible ? juego.tono.sobre : juego.tono.color),
               ),
-              if (!disponible)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: c.sombraSuperficie,
-                    borderRadius: BorderRadius.circular(99),
+              if (!disponible) ...[
+                const SizedBox(width: 6),
+                // En pantallas angostas o con letra grande, la etiqueta se achica
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topRight,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: c.sombraSuperficie,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text('Pronto',
+                          style: TextStyle(
+                              fontFamily: fuenteTitulos,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: c.textoSuave)),
+                    ),
                   ),
-                  child: Text('Pronto',
-                      style: TextStyle(
-                          fontFamily: fuenteTitulos,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: c.textoSuave)),
                 ),
+              ],
             ],
           ),
           const Spacer(),

@@ -146,6 +146,28 @@ ThemeData construirTema() {
       trackOutlineColor: WidgetStateProperty.all(c.borde),
     ),
     dividerTheme: DividerThemeData(color: c.borde, thickness: 1),
+    // Campos de texto hundidos, como la canaleta del selector
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: c.sombraSuperficie,
+      prefixIconColor: c.textoSuave,
+      labelStyle: TextStyle(color: c.textoSuave),
+      floatingLabelStyle: TextStyle(color: Paleta.turquesa.color),
+      counterStyle: TextStyle(color: c.textoSuave),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: Paleta.turquesa.color, width: 2),
+      ),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: Paleta.turquesa.color,
+      selectionHandleColor: Paleta.turquesa.color,
+      selectionColor: Paleta.turquesa.color.withValues(alpha: 0.35),
+    ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
         color: c.superficieAlta,

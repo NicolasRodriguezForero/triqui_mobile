@@ -147,8 +147,14 @@ class _Seccion extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(titulo, style: Theme.of(context).textTheme.titleMedium),
-              const Spacer(),
+              // Con letra grande, el título se corta antes que desbordarse
+              Expanded(
+                child: Text(titulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium),
+              ),
+              const SizedBox(width: 8),
               Text(subtitulo,
                   style: TextStyle(fontSize: 12.5, color: c.textoSuave)),
             ],
