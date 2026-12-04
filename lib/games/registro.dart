@@ -11,8 +11,7 @@ class JuegoDefinicion {
     required this.nombre,
     required this.descripcion,
     required this.icono,
-    required this.color,
-    required this.colorTexto,
+    required this.tono,
     this.pantalla,
   });
 
@@ -20,8 +19,8 @@ class JuegoDefinicion {
   final String nombre;
   final String descripcion;
   final IconData icono;
-  final Color color;
-  final Color colorTexto;
+  // Color del juego, con su sombra 3D y el color del texto encima
+  final Tono tono;
   final WidgetBuilder? pantalla;
 
   bool get disponible => pantalla != null;
@@ -33,8 +32,7 @@ final List<JuegoDefinicion> juegos = [
     nombre: 'Triqui',
     descripcion: '1 vs 1 o contra la IA',
     icono: Icons.grid_3x3_rounded,
-    color: Paleta.coral,
-    colorTexto: Paleta.sobreCoral,
+    tono: Paleta.coral,
     pantalla: (_) => const TriquiScreen(),
   ),
   const JuegoDefinicion(
@@ -42,23 +40,20 @@ final List<JuegoDefinicion> juegos = [
     nombre: 'Fusión',
     descripcion: 'Une fichas iguales',
     icono: Icons.join_inner_rounded,
-    color: Paleta.turquesa,
-    colorTexto: Paleta.sobreTurquesa,
+    tono: Paleta.turquesa,
   ),
   const JuegoDefinicion(
     id: 'torre',
     nombre: 'Torre',
     descripcion: 'Apila sin fallar',
     icono: Icons.layers_rounded,
-    color: Paleta.ambar,
-    colorTexto: Paleta.sobreAmbar,
+    tono: Paleta.ambar,
   ),
   const JuegoDefinicion(
     id: 'memoria',
     nombre: 'Memoria',
     descripcion: 'Encuentra las parejas',
     icono: Icons.style_rounded,
-    color: Paleta.violeta,
-    colorTexto: Paleta.sobreVioleta,
+    tono: Paleta.violeta,
   ),
 ];

@@ -2,21 +2,24 @@ import 'package:flutter/material.dart';
 
 import 'colores.dart';
 
-// Construye el tema de la app (claro u oscuro) a partir de los colores.
-ThemeData construirTema(Brightness brillo) {
-  final oscuro = brillo == Brightness.dark;
-  final c = oscuro ? ColoresApp.oscuro : ColoresApp.claro;
+// Fuente redondeada para títulos, números y botones (assets/fonts, licencia OFL).
+// El texto corrido usa la fuente del sistema, que se lee mejor en tamaños chicos.
+const fuenteTitulos = 'Fredoka';
+
+// Construye el tema único de la app: estilo "Juguete 3D" sobre fondo morado.
+ThemeData construirTema() {
+  const c = ColoresApp.morado;
 
   final esquema = ColorScheme(
-    brightness: brillo,
-    primary: Paleta.violeta,
-    onPrimary: Paleta.sobreVioleta,
-    secondary: Paleta.coral,
-    onSecondary: Paleta.sobreCoral,
-    tertiary: Paleta.turquesa,
-    onTertiary: Paleta.sobreTurquesa,
-    error: const Color(0xFFEF4444),
-    onError: Colors.white,
+    brightness: Brightness.dark,
+    primary: Paleta.violeta.color,
+    onPrimary: Paleta.violeta.sobre,
+    secondary: Paleta.coral.color,
+    onSecondary: Paleta.coral.sobre,
+    tertiary: Paleta.turquesa.color,
+    onTertiary: Paleta.turquesa.sobre,
+    error: Paleta.coral.color,
+    onError: Paleta.coral.sobre,
     surface: c.fondo,
     onSurface: c.texto,
     onSurfaceVariant: c.textoSuave,
@@ -28,7 +31,7 @@ ThemeData construirTema(Brightness brillo) {
 
   final base = ThemeData(
     useMaterial3: true,
-    brightness: brillo,
+    brightness: Brightness.dark,
     colorScheme: esquema,
   );
 
@@ -37,62 +40,57 @@ ThemeData construirTema(Brightness brillo) {
     displayColor: c.texto,
   );
 
+  TextStyle? redonda(TextStyle? estilo, FontWeight peso) =>
+      estilo?.copyWith(fontFamily: fuenteTitulos, fontWeight: peso);
+
   return base.copyWith(
     scaffoldBackgroundColor: c.fondo,
-    extensions: [c],
+    extensions: const [c],
     textTheme: textos.copyWith(
-      headlineMedium: textos.headlineMedium
-          ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
-      titleLarge: textos.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-      titleMedium: textos.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      displayLarge: redonda(textos.displayLarge, FontWeight.w700),
+      displayMedium: redonda(textos.displayMedium, FontWeight.w700),
+      displaySmall: redonda(textos.displaySmall, FontWeight.w700),
+      headlineLarge: redonda(textos.headlineLarge, FontWeight.w700),
+      headlineMedium: redonda(textos.headlineMedium, FontWeight.w700),
+      headlineSmall: redonda(textos.headlineSmall, FontWeight.w700),
+      titleLarge: redonda(textos.titleLarge, FontWeight.w600),
+      titleMedium: redonda(textos.titleMedium, FontWeight.w600),
+      titleSmall: redonda(textos.titleSmall, FontWeight.w600),
+      labelLarge: redonda(textos.labelLarge, FontWeight.w600),
+      labelMedium: redonda(textos.labelMedium, FontWeight.w500),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: c.fondo,
+      backgroundColor: Colors.transparent,
       foregroundColor: c.texto,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      titleTextStyle: textos.titleMedium?.copyWith(
+      titleTextStyle: TextStyle(
+        fontFamily: fuenteTitulos,
         color: c.texto,
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: c.superficie,
-      indicatorColor: Paleta.violeta.withValues(alpha: 0.22),
+      indicatorColor: Paleta.violeta.color,
       surfaceTintColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith(
         (estados) => IconThemeData(
           color: estados.contains(WidgetState.selected)
-              ? c.texto
+              ? Paleta.violeta.sobre
               : c.textoSuave,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (estados) => textos.labelMedium?.copyWith(
-          color: estados.contains(WidgetState.selected)
-              ? c.texto
-              : c.textoSuave,
+        (estados) => TextStyle(
+          fontFamily: fuenteTitulos,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color:
+              estados.contains(WidgetState.selected) ? c.texto : c.textoSuave,
         ),
-      ),
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: textos.labelLarge
-            ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
-        foregroundColor: c.texto,
-        side: BorderSide(color: c.borde),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: textos.labelLarge
-            ?.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -100,28 +98,60 @@ ThemeData construirTema(Brightness brillo) {
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
       dragHandleColor: c.borde,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.superficie,
       surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      titleTextStyle: TextStyle(
+        fontFamily: fuenteTitulos,
+        color: c.texto,
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: c.texto,
+        textStyle: const TextStyle(
+            fontFamily: fuenteTitulos,
+            fontSize: 16,
+            fontWeight: FontWeight.w600),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: c.superficieAlta,
-      contentTextStyle: TextStyle(color: c.texto),
+      contentTextStyle: TextStyle(
+          fontFamily: fuenteTitulos,
+          color: c.texto,
+          fontSize: 15,
+          fontWeight: FontWeight.w500),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (estados) => estados.contains(WidgetState.selected)
-            ? Paleta.sobreVioleta
+            ? Colors.white
             : c.textoSuave,
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (estados) => estados.contains(WidgetState.selected)
-            ? Paleta.violeta
-            : c.superficieAlta,
+            ? Paleta.turquesa.color
+            : c.fondo,
       ),
+      trackOutlineColor: WidgetStateProperty.all(c.borde),
     ),
     dividerTheme: DividerThemeData(color: c.borde, thickness: 1),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: c.superficieAlta,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      textStyle: TextStyle(color: c.texto),
+    ),
   );
 }

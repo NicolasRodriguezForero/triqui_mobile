@@ -22,9 +22,6 @@ dependencies:
   
   # Para reproducir sonidos
   audioplayers: ^5.2.1
-  
-  # Para manejo de estado
-  provider: ^6.1.1
 
 dev_dependencies:
   flutter_test:
@@ -45,3 +42,14 @@ flutter:
   assets:
     - assets/sounds/
     - assets/icon/
+
+  # Fuente redondeada del estilo "Juguete 3D" (licencia OFL en assets/fonts/OFL.txt)
+  fonts:
+    - family: Fredoka
+      fonts:
+        - asset: assets/fonts/Fredoka-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Fredoka-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Fredoka-Bold.ttf
+          weight: 700

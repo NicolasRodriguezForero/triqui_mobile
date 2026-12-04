@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:triqui_flutter/app/app.dart';
-import 'package:triqui_flutter/app/theme/theme_provider.dart';
 import 'package:triqui_flutter/games/registro.dart';
 import 'package:triqui_flutter/shared/widgets/tarjeta_juego.dart';
 
@@ -13,12 +11,7 @@ Finder tarjeta(String nombre) => find.widgetWithText(TarjetaJuego, nombre);
 Finder get listaInicio => find.byType(Scrollable).first;
 
 Future<void> abrirApp(WidgetTester tester) async {
-  await tester.pumpWidget(
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: const FocuzzleApp(),
-    ),
-  );
+  await tester.pumpWidget(const FocuzzleApp());
   await tester.pumpAndSettle();
 }
 
@@ -59,6 +52,6 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('Modo oscuro'), findsOneWidget);
+    expect(find.text('Sonido'), findsOneWidget);
   });
 }

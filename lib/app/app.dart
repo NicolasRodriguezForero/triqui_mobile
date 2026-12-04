@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../features/home/home_screen.dart';
-import 'theme/theme_provider.dart';
+import 'theme/tema_app.dart';
 
 // Widget raíz de la aplicación
 class FocuzzleApp extends StatelessWidget {
   const FocuzzleApp({super.key});
 
+  static final _tema = construirTema();
+
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
-
     return MaterialApp(
       title: 'Focuzzle',
-      theme: themeProvider.lightTheme,
-      darkTheme: themeProvider.darkTheme,
-      themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      theme: _tema,
       home: const HomeScreen(),
       debugShowCheckedModeBanner: false,
     );

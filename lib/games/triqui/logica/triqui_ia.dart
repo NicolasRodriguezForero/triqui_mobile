@@ -25,7 +25,8 @@ class TriquiIA {
 
   final Random _random;
 
-  int elegirJugada(List<String> tablero, String jugador, Dificultad dificultad) {
+  int elegirJugada(
+      List<String> tablero, String jugador, Dificultad dificultad) {
     final libres = _libres(tablero);
     if (libres.isEmpty) {
       throw StateError('No quedan casillas libres');

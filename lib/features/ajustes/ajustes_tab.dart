@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../app/theme/colores.dart';
-import '../../app/theme/theme_provider.dart';
+import '../../app/theme/tema_app.dart';
 import '../../core/audio/sound_helper.dart';
+import '../../shared/widgets/pieza_3d.dart';
 
-// Pestaña de ajustes: tema y sonido
+// Pestaña de ajustes. La app tiene un solo tema, así que solo queda el sonido.
 class AjustesTab extends StatefulWidget {
   const AjustesTab({super.key});
 
@@ -16,7 +16,6 @@ class AjustesTab extends StatefulWidget {
 class _AjustesTabState extends State<AjustesTab> {
   @override
   Widget build(BuildContext context) {
-    final tema = context.watch<ThemeProvider>();
     final c = context.colores;
 
     return ListView(
@@ -24,33 +23,30 @@ class _AjustesTabState extends State<AjustesTab> {
       children: [
         Text('Ajustes', style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 20),
-        // Material (y no Container) para que se vea el efecto al tocar cada opción
-        Material(
-          color: c.superficie,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: c.borde),
-          ),
-          child: Column(
-            children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.dark_mode_rounded),
-                title: const Text('Modo oscuro'),
-                value: tema.isDarkMode,
-                onChanged: (_) => tema.toggleTheme(),
+        Pieza3D(
+          tono: c.plano,
+          radio: 22,
+          // Material transparente para que el efecto al tocar se vea sobre la tarjeta
+          child: Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22)),
+              secondary: Icon(Icons.volume_up_rounded, color: c.texto),
+              title: const Text(
+                'Sonido',
+                style: TextStyle(
+                    fontFamily: fuenteTitulos,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600),
               ),
-              Divider(height: 1, indent: 16, endIndent: 16, color: c.borde),
-              SwitchListTile(
-                secondary: const Icon(Icons.volume_up_rounded),
-                title: const Text('Sonido'),
-                value: SoundHelper.activo,
-                onChanged: (valor) async {
-                  await SoundHelper.cambiarActivo(valor);
-                  if (mounted) setState(() {});
-                },
-              ),
-            ],
+              value: SoundHelper.activo,
+              onChanged: (valor) async {
+                await SoundHelper.cambiarActivo(valor);
+                if (mounted) setState(() {});
+              },
+            ),
           ),
         ),
       ],

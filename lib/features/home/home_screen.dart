@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/progreso/progreso_diario.dart';
 import '../../core/storage/game_stats.dart';
+import '../../app/theme/colores.dart';
 import '../../games/registro.dart';
+import '../../shared/widgets/fondo_juguete.dart';
 import '../ajustes/ajustes_tab.dart';
 import '../estadisticas/estadisticas_tab.dart';
 import 'inicio_tab.dart';
@@ -64,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: const Text('Cancelar'),
           ),
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: Paleta.coral.color),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Borrar'),
           ),
@@ -88,8 +91,10 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
-      body: SafeArea(
-        child: IndexedStack(index: _pestana, children: pestanas),
+      body: FondoJuguete(
+        child: SafeArea(
+          child: IndexedStack(index: _pestana, children: pestanas),
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _pestana,
