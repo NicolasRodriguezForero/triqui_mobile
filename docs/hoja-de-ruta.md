@@ -262,3 +262,4 @@ Cosas que no se hacen en el código.
 - [Nombre Focuzzle](decisiones/2026-12-03-nombre-focuzzle.md) (reemplaza a [Mind-Rush](decisiones/2026-12-02-nombre-mind-rush.md))
 - [Estilo Juguete 3D](decisiones/2026-12-02-estilo-juguete-3d.md)
 - [Backend con Firebase](decisiones/2026-12-02-backend-firebase.md)
+- [Anuncios en descansos](decisiones/2026-12-04-anuncios-en-descansos.md)

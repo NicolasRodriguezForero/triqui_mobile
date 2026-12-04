@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/ads/intersticial.dart';
 import '../../core/progreso/jugador.dart';
 import '../../core/progreso/perfil.dart';
 import '../../core/progreso/progreso_diario.dart';
@@ -79,7 +80,9 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     await Navigator.push(context, MaterialPageRoute(builder: pantalla));
-    // Al volver, refrescar racha, reto y estadísticas
+    // Volver de un juego ("Otro juego" o la flecha atrás) es un descanso
+    await Intersticial.descanso();
+    // Al volver, refrescar racha, reto, nivel y estadísticas
     await _cargarDatos();
   }
 
