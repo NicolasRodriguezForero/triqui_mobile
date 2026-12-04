@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Fondo morado del estilo "Juguete 3D" (ColoresApp.morado.fondo) -->
+    <color name="fondo_arranque">#1C1140</color>
+	<color name="ic_launcher_background">#1C1140</color>
 </resources>
