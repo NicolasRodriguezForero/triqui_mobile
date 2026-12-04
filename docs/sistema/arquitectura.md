@@ -105,8 +105,17 @@ Capturas de referencia en `docs/capturas/`.
 | `flutter build … --release` | IDs reales de la cuenta |
 | Otra plataforma que no sea Android (y tests) | No se cargan anuncios |
 
-- El banner va al pie de la partida.
-- El intersticial sale **una vez cada 3 partidas terminadas** (`FrecuenciaIntersticial`), antes de la hoja de resultado.
+- **Banner** (`shared/widgets/banner_anuncio.dart`): al pie de la partida, adaptativo y a todo el ancho. Su espacio se reserva desde el principio, aunque tarde o no cargue, para que la pantalla no salte y un toque no caiga en otro botón.
+- **Intersticial** (`core/ads/intersticial.dart`): se precarga al abrir la app y solo sale en un **descanso**: una pausa que inicia la persona y que no tiene nada especial. Hoy los descansos son:
+  - tocar "Revancha" (en la hoja de resultado o en la partida);
+  - tocar "Otro juego" o volver al inicio desde un juego.
+
+  Nunca sale durante una partida ni encima de una celebración.
+- **Cuándo toca** (`core/ads/regla_descanso.dart`, con tests):
+  - Como mucho un anuncio cada 3 minutos. El primero puede salir 3 minutos después de abrir la app.
+  - El descanso que sigue a un logro (subir de nivel o completar el reto) no lleva anuncio; se deja para el siguiente.
+  - Si toca pero el anuncio no había cargado, se intenta en el siguiente descanso.
+- **Juego nuevo:** para que su "Revancha" sea un descanso, debe esperar `Intersticial.descanso()` antes de empezar la partida, y llamar a `Intersticial.marcarLogro()` cuando la partida deje un logro. Volver al inicio ya lo atiende `HomeScreen`.
 - El ID de la aplicación de AdMob está en `android/app/src/main/AndroidManifest.xml`.
 
 ## Datos guardados (shared_preferences)
