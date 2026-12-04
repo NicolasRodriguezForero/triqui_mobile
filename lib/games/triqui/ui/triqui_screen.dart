@@ -2,17 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../../app/theme/colores.dart';
 import '../../../app/theme/tema_app.dart';
-import '../../../core/ads/ad_helper.dart';
-import '../../../core/ads/frecuencia_intersticial.dart';
+import '../../../core/ads/intersticial.dart';
 import '../../../core/audio/sound_helper.dart';
 import '../../../core/progreso/jugador.dart';
 import '../../../core/progreso/progreso_diario.dart';
 import '../../../core/progreso/progreso_jugador.dart';
 import '../../../core/storage/game_stats.dart';
+import '../../../shared/widgets/banner_anuncio.dart';
 import '../../../shared/widgets/celebracion.dart';
 import '../../../shared/widgets/fondo_juguete.dart';
 import '../../../shared/widgets/hoja_resultado.dart';
@@ -58,11 +57,6 @@ class _TriquiScreenState extends State<TriquiScreen> {
   // Experiencia, nivel y monedas que dejó la última partida
   RecompensaPartida? _recompensa;
 
-  BannerAd? _bannerAd;
-  bool _bannerCargado = false;
-  InterstitialAd? _intersticial;
-  VoidCallback? _alCerrarIntersticial;
-
   bool get _contraIa => _modo == ModoTriqui.contraIa;
   bool get _terminada => _logica.estado != EstadoPartida.enCurso;
 
@@ -70,18 +64,12 @@ class _TriquiScreenState extends State<TriquiScreen> {
   void initState() {
     super.initState();
     _cargarProgreso();
-    if (AdHelper.disponibles) {
-      _cargarBanner();
-      _cargarIntersticial();
-    }
   }
 
   @override
   void dispose() {
     _temporizadorIa?.cancel();
     _temporizadorFin?.cancel();
-    _bannerAd?.dispose();
-    _intersticial?.dispose();
     super.dispose();
   }
 
@@ -150,6 +138,13 @@ class _TriquiScreenState extends State<TriquiScreen> {
     if (_contraIa && _empieza == _maquina) _turnoIa();
   }
 
+  // Revancha es un descanso: si toca, primero sale el anuncio. "Otro juego" y
+  // volver atrás son descansos que atiende el inicio al volver.
+  Future<void> _revancha() async {
+    await Intersticial.descanso();
+    if (mounted) _nuevaPartida(alternarInicio: true);
+  }
+
   void _cambiarModo(ModoTriqui modo) {
     if (modo == _modo) return;
     _modo = modo;
@@ -196,7 +191,6 @@ class _TriquiScreenState extends State<TriquiScreen> {
     } else {
       GameStats.registrarDosJugadores(ganador);
     }
-    final mostrarAnuncio = FrecuenciaIntersticial.registrarPartida();
     final ahora = DateTime.now();
     final retoAntes = _progreso.retoCompletado(ahora);
     final progreso =
@@ -218,6 +212,8 @@ class _TriquiScreenState extends State<TriquiScreen> {
         xp: xp, retoCompletado: _retoRecienCompletado);
     if (!mounted) return;
     _recompensa = recompensa;
+    // El próximo descanso no lleva anuncio, para no tapar el logro
+    if (_logros().isNotEmpty) Intersticial.marcarLogro();
 
     // Subir de nivel se celebra aunque haya ganado la IA
     final grande = _retoRecienCompletado || recompensa.subioNivel;
@@ -228,12 +224,7 @@ class _TriquiScreenState extends State<TriquiScreen> {
     // Dejar ver la jugada final antes de mostrar el resultado
     _temporizadorFin?.cancel();
     _temporizadorFin = Timer(const Duration(milliseconds: 900), () {
-      if (!mounted) return;
-      if (mostrarAnuncio && _intersticial != null) {
-        _mostrarIntersticial(alCerrar: _mostrarResultado);
-      } else {
-        _mostrarResultado();
-      }
+      if (mounted) _mostrarResultado();
     });
   }
 
@@ -298,7 +289,7 @@ class _TriquiScreenState extends State<TriquiScreen> {
     if (!mounted) return;
     switch (accion) {
       case AccionResultado.revancha:
-        _nuevaPartida(alternarInicio: true);
+        _revancha();
       case AccionResultado.salir:
         Navigator.pop(context);
       case null:
@@ -315,67 +306,6 @@ class _TriquiScreenState extends State<TriquiScreen> {
       if (_retoRecienCompletado)
         '¡Reto del día completado! +$monedasReto monedas',
     ];
-  }
-
-  // ---------- Anuncios ----------
-
-  void _cargarBanner() {
-    _bannerAd = BannerAd(
-      adUnitId: AdHelper.bannerAdUnitId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (_) {
-          if (mounted) setState(() => _bannerCargado = true);
-        },
-        onAdFailedToLoad: (ad, error) {
-          debugPrint('Error al cargar el banner: $error');
-          ad.dispose();
-          _bannerAd = null;
-        },
-      ),
-    )..load();
-  }
-
-  void _cargarIntersticial() {
-    InterstitialAd.load(
-      adUnitId: AdHelper.interstitialAdUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) {
-          if (!mounted) {
-            ad.dispose();
-            return;
-          }
-          _intersticial = ad;
-          ad.fullScreenContentCallback = FullScreenContentCallback(
-            onAdDismissedFullScreenContent: (ad) => _alTerminarIntersticial(ad),
-            onAdFailedToShowFullScreenContent: (ad, error) {
-              debugPrint('Error al mostrar intersticial: $error');
-              _alTerminarIntersticial(ad);
-            },
-          );
-        },
-        onAdFailedToLoad: (error) {
-          debugPrint('Error al cargar intersticial: $error');
-        },
-      ),
-    );
-  }
-
-  void _mostrarIntersticial({required VoidCallback alCerrar}) {
-    _alCerrarIntersticial = alCerrar;
-    _intersticial!.show();
-    _intersticial = null;
-  }
-
-  void _alTerminarIntersticial(InterstitialAd ad) {
-    ad.dispose();
-    if (!mounted) return;
-    _cargarIntersticial();
-    final alCerrar = _alCerrarIntersticial;
-    _alCerrarIntersticial = null;
-    alCerrar?.call();
   }
 
   // ---------- Interfaz ----------
@@ -522,8 +452,7 @@ class _TriquiScreenState extends State<TriquiScreen> {
                                     icono: Icons.replay_rounded,
                                     alto: 50,
                                     tono: Paleta.violeta,
-                                    onPressed: () =>
-                                        _nuevaPartida(alternarInicio: true),
+                                    onPressed: () => _revancha(),
                                   )
                                 : Boton3D(
                                     texto: 'Reiniciar',
@@ -540,12 +469,8 @@ class _TriquiScreenState extends State<TriquiScreen> {
                   ),
                 ),
               ),
-              if (_bannerCargado && _bannerAd != null)
-                SizedBox(
-                  height: _bannerAd!.size.height.toDouble(),
-                  width: _bannerAd!.size.width.toDouble(),
-                  child: AdWidget(ad: _bannerAd!),
-                ),
+              // Espacio reservado desde el principio: la pantalla no salta
+              const BannerAnuncio(),
             ],
           ),
         ),
