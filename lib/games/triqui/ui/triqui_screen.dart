@@ -9,13 +9,16 @@ import '../../../app/theme/tema_app.dart';
 import '../../../core/ads/ad_helper.dart';
 import '../../../core/ads/frecuencia_intersticial.dart';
 import '../../../core/audio/sound_helper.dart';
+import '../../../core/progreso/jugador.dart';
 import '../../../core/progreso/progreso_diario.dart';
+import '../../../core/progreso/progreso_jugador.dart';
 import '../../../core/storage/game_stats.dart';
 import '../../../shared/widgets/celebracion.dart';
 import '../../../shared/widgets/fondo_juguete.dart';
 import '../../../shared/widgets/hoja_resultado.dart';
 import '../../../shared/widgets/pieza_3d.dart';
 import '../../../shared/widgets/selector_juguete.dart';
+import '../logica/experiencia_triqui.dart';
 import '../logica/triqui_ia.dart';
 import '../logica/triqui_logica.dart';
 import 'tablero_triqui.dart';
@@ -52,6 +55,8 @@ class _TriquiScreenState extends State<TriquiScreen> {
   EstadoProgreso _progreso = const EstadoProgreso();
   // La última partida completó el reto del día (para celebrarlo en el resultado)
   bool _retoRecienCompletado = false;
+  // Experiencia, nivel y monedas que dejó la última partida
+  RecompensaPartida? _recompensa;
 
   BannerAd? _bannerAd;
   bool _bannerCargado = false;
@@ -199,7 +204,26 @@ class _TriquiScreenState extends State<TriquiScreen> {
     if (!mounted) return;
     _progreso = progreso;
     _retoRecienCompletado = !retoAntes && progreso.retoCompletado(ahora);
-    if (celebrar) Celebracion.mostrar(context, grande: _retoRecienCompletado);
+
+    final xp = experienciaTriqui(
+      contraIa: _contraIa,
+      dificultad: _dificultad,
+      resultado: ganador == null
+          ? ResultadoTriqui.empate
+          : (!_contraIa || ganoHumano
+              ? ResultadoTriqui.victoria
+              : ResultadoTriqui.derrota),
+    );
+    final (_, recompensa) = await ProgresoJugador.registrarPartida(
+        xp: xp, retoCompletado: _retoRecienCompletado);
+    if (!mounted) return;
+    _recompensa = recompensa;
+
+    // Subir de nivel se celebra aunque haya ganado la IA
+    final grande = _retoRecienCompletado || recompensa.subioNivel;
+    if (celebrar || recompensa.subioNivel) {
+      Celebracion.mostrar(context, grande: grande);
+    }
 
     // Dejar ver la jugada final antes de mostrar el resultado
     _temporizadorFin?.cancel();
@@ -268,7 +292,8 @@ class _TriquiScreenState extends State<TriquiScreen> {
       tono: tono,
       metricas: metricas,
       celebrar: ganador != null && !(_contraIa && ganador == _maquina),
-      logro: _retoRecienCompletado ? '¡Reto del día completado!' : null,
+      experiencia: _recompensa?.xp,
+      logros: _logros(),
     );
     if (!mounted) return;
     switch (accion) {
@@ -279,6 +304,17 @@ class _TriquiScreenState extends State<TriquiScreen> {
       case null:
         break; // Cerró la hoja: se queda viendo el tablero
     }
+  }
+
+  // Insignias de la hoja de resultado: nivel nuevo y reto completado
+  List<String> _logros() {
+    final r = _recompensa;
+    return [
+      if (r != null && r.subioNivel)
+        '¡Nivel ${r.nivelDespues}! +${r.monedasNivel} monedas',
+      if (_retoRecienCompletado)
+        '¡Reto del día completado! +$monedasReto monedas',
+    ];
   }
 
   // ---------- Anuncios ----------
