@@ -8,8 +8,9 @@ import 'pieza_3d.dart';
 enum AccionResultado { revancha, salir }
 
 // Hoja inferior con el resultado de una partida. La pueden usar todos los juegos.
-// Con [celebrar] el icono brilla y cae confeti dentro de la hoja; [logro] es
-// un mensaje destacado extra (por ejemplo, "¡Reto del día completado!").
+// Con [celebrar] el icono brilla y cae confeti dentro de la hoja.
+// [experiencia] se muestra como "+30 XP"; [logros] son insignias destacadas
+// (por ejemplo, "¡Nivel 5! +50 monedas"), que también activan la celebración.
 Future<AccionResultado?> mostrarHojaResultado(
   BuildContext context, {
   required String titulo,
@@ -18,8 +19,10 @@ Future<AccionResultado?> mostrarHojaResultado(
   required Tono tono,
   List<(String, String)> metricas = const [],
   bool celebrar = false,
-  String? logro,
+  int? experiencia,
+  List<String> logros = const [],
 }) {
+  final brillar = celebrar || logros.isNotEmpty;
   return showModalBottomSheet<AccionResultado>(
     context: context,
     // Deja crecer la hoja más allá de 9/16 de la pantalla cuando hay celebración
@@ -45,7 +48,7 @@ Future<AccionResultado?> mostrarHojaResultado(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            celebrar
+            brillar
                 ? Resplandor(color: tono.color, tamano: 170, child: iconoPieza)
                 : iconoPieza,
             const SizedBox(height: 12),
@@ -58,31 +61,13 @@ Future<AccionResultado?> mostrarHojaResultado(
             Text(subtitulo,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: c.textoSuave, fontSize: 15)),
-            if (logro != null) ...[
-              const SizedBox(height: 14),
-              Pieza3D(
-                tono: Paleta.ambar,
-                radio: 99,
-                profundidad: 3,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.verified_rounded, size: 20),
-                    const SizedBox(width: 6),
-                    // Flexible: con letra grande el texto pasa a otra línea
-                    Flexible(
-                      child: Text(logro,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontFamily: fuenteTitulos,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700)),
-                    ),
-                  ],
-                ),
-              ),
+            if (experiencia != null && experiencia > 0) ...[
+              const SizedBox(height: 10),
+              _Experiencia(xp: experiencia),
+            ],
+            for (final logro in logros) ...[
+              const SizedBox(height: 10),
+              _Insignia(texto: logro),
             ],
             if (metricas.isNotEmpty) ...[
               const SizedBox(height: 18),
@@ -138,7 +123,7 @@ Future<AccionResultado?> mostrarHojaResultado(
           child: Stack(
             children: [
               contenido,
-              if (celebrar && !sinAnimaciones)
+              if (brillar && !sinAnimaciones)
                 const Positioned.fill(
                   child: IgnorePointer(
                     child: ConfetiAnimado(cantidad: 60, destello: false),
@@ -150,4 +135,63 @@ Future<AccionResultado?> mostrarHojaResultado(
       );
     },
   );
+}
+
+// "+30 XP" en una pastilla turquesa
+class _Experiencia extends StatelessWidget {
+  const _Experiencia({required this.xp});
+
+  final int xp;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Ganaste $xp de experiencia',
+      excludeSemantics: true,
+      child: Pieza3D(
+        tono: Paleta.turquesa,
+        radio: 99,
+        profundidad: 3,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        child: Text('+$xp XP',
+            style: const TextStyle(
+                fontFamily: fuenteTitulos,
+                fontSize: 16,
+                fontWeight: FontWeight.w700)),
+      ),
+    );
+  }
+}
+
+// Insignia ámbar de un logro (nivel nuevo, reto completado)
+class _Insignia extends StatelessWidget {
+  const _Insignia({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pieza3D(
+      tono: Paleta.ambar,
+      radio: 99,
+      profundidad: 3,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.verified_rounded, size: 20),
+          const SizedBox(width: 6),
+          // Flexible: con letra grande el texto pasa a otra línea
+          Flexible(
+            child: Text(texto,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontFamily: fuenteTitulos,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+  }
 }

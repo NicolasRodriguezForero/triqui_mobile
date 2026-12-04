@@ -48,7 +48,11 @@ void main() {
             tono: Paleta.coral,
             metricas: const [('Racha', '2'), ('Reto', '3/3')],
             celebrar: true,
-            logro: '¡Reto del día completado!',
+            experiencia: 30,
+            logros: const [
+              '¡Reto del día completado!',
+              '¡Nivel 2! +20 monedas'
+            ],
           );
         },
         child: const Text('abrir'),
@@ -61,6 +65,8 @@ void main() {
 
     expect(find.text('¡Ganaste!'), findsOneWidget);
     expect(find.text('¡Reto del día completado!'), findsOneWidget);
+    expect(find.text('¡Nivel 2! +20 monedas'), findsOneWidget);
+    expect(find.text('+30 XP'), findsOneWidget);
     expect(find.byType(Resplandor), findsOneWidget);
     expect(find.byType(ConfetiAnimado), findsOneWidget);
 

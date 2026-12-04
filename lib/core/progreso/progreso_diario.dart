@@ -10,7 +10,7 @@ String claveDia(DateTime fecha) {
   return '${f.year}-$mes-$dia';
 }
 
-String _claveAyer(DateTime fecha) =>
+String claveAyer(DateTime fecha) =>
     claveDia(DateTime(fecha.year, fecha.month, fecha.day - 1));
 
 class EstadoProgreso {
@@ -36,7 +36,7 @@ class EstadoProgreso {
     final int nuevaRacha;
     if (ultimoDia == hoy) {
       nuevaRacha = racha;
-    } else if (ultimoDia == _claveAyer(ahora)) {
+    } else if (ultimoDia == claveAyer(ahora)) {
       nuevaRacha = racha + 1;
     } else {
       nuevaRacha = 1;
@@ -54,7 +54,7 @@ class EstadoProgreso {
 
   // Racha que se muestra: se pierde si ayer y hoy no se jugó
   int rachaVigente(DateTime ahora) {
-    if (ultimoDia == claveDia(ahora) || ultimoDia == _claveAyer(ahora)) {
+    if (ultimoDia == claveDia(ahora) || ultimoDia == claveAyer(ahora)) {
       return racha;
     }
     return 0;

@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../core/progreso/jugador.dart';
+import '../../core/progreso/perfil.dart';
 import '../../core/progreso/progreso_diario.dart';
+import '../../core/progreso/progreso_jugador.dart';
 import '../../core/storage/game_stats.dart';
 import '../../app/theme/colores.dart';
 import '../../games/registro.dart';
 import '../../shared/widgets/fondo_juguete.dart';
 import '../ajustes/ajustes_tab.dart';
 import '../estadisticas/estadisticas_tab.dart';
+import '../perfil/hoja_perfil.dart';
+import 'hoja_premio.dart';
 import 'inicio_tab.dart';
 
 // Pantalla principal con navegación inferior: inicio, estadísticas y ajustes
@@ -21,6 +26,8 @@ class _HomeScreenState extends State<HomeScreen> {
   int _pestana = 0;
   EstadoProgreso _progreso = const EstadoProgreso();
   EstadisticasTriqui _estadisticas = const EstadisticasTriqui();
+  EstadoJugador _jugador = const EstadoJugador();
+  Perfil _perfil = const Perfil();
 
   @override
   void initState() {
@@ -31,11 +38,34 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _cargarDatos() async {
     final progreso = await ProgresoDiario.cargar();
     final estadisticas = await GameStats.cargar();
+    final jugador = await ProgresoJugador.cargar();
+    final perfil = await ProgresoJugador.cargarPerfil();
     if (!mounted) return;
     setState(() {
       _progreso = progreso;
       _estadisticas = estadisticas;
+      _jugador = jugador;
+      _perfil = perfil;
     });
+  }
+
+  Future<void> _editarPerfil() async {
+    final nuevo = await mostrarHojaPerfil(context, _perfil);
+    if (nuevo == null || !mounted) return;
+    await ProgresoJugador.guardarPerfil(nuevo);
+    if (mounted) setState(() => _perfil = nuevo);
+  }
+
+  Future<void> _abrirPremio() async {
+    await mostrarHojaPremio(
+      context,
+      jugador: _jugador,
+      onReclamar: () async {
+        final resultado = await ProgresoJugador.reclamarPremio();
+        if (mounted) setState(() => _jugador = resultado.$1);
+        return resultado;
+      },
+    );
   }
 
   Future<void> _abrirJuego(JuegoDefinicion juego) async {
@@ -59,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context) => AlertDialog(
         title: const Text('¿Borrar estadísticas?'),
         content: const Text(
-            'Se borran las victorias, derrotas y empates de Triqui. No se puede deshacer.'),
+            'Se borran las victorias, derrotas y empates de Triqui. Tu nivel y tus monedas se conservan. No se puede deshacer.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -81,7 +111,14 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final pestanas = [
-      InicioTab(progreso: _progreso, onAbrirJuego: _abrirJuego),
+      InicioTab(
+        progreso: _progreso,
+        jugador: _jugador,
+        perfil: _perfil,
+        onAbrirJuego: _abrirJuego,
+        onEditarPerfil: _editarPerfil,
+        onAbrirPremio: _abrirPremio,
+      ),
       EstadisticasTab(
         estadisticas: _estadisticas,
         racha: _progreso.rachaVigente(DateTime.now()),

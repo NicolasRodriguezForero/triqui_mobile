@@ -16,7 +16,7 @@ Una colección de juegos rápidos para pasar el rato: partidas de 30 segundos a 
 | --- | --- | --- | --- | --- |
 | [0](#fase-0--base) | Base: estructura, interfaz y Triqui con IA | | | Hecha |
 | [1](#fase-1--identidad-visual) | Identidad visual "Juguete 3D" y nombre Focuzzle | 0 | R1 | Hecha |
-| [2](#fase-2--progreso-local) | Perfil, nivel, monedas y premio diario, guardados en el teléfono | 1 | R1 | Pendiente |
+| [2](#fase-2--progreso-local) | Perfil, nivel, monedas y premio diario, guardados en el teléfono | 1 | R1 | Hecha |
 | [3](#fase-3--seguridad-base) | Endurecer la app antes de conectarla a internet | | R1 | Pendiente |
 | [4](#fase-4--fusión) | Primer juego nuevo: Fusión | 1 | R2 | Pendiente |
 | [5](#fase-5--backend-con-firebase) | Cuentas y progreso en la nube con Firebase | 2, 3 | R3 | Pendiente |
@@ -75,12 +75,14 @@ Reglas para todas las fases:
 
 **Queda para otras fases:**
 
-- La celebración al subir de nivel y el nivel y las monedas en la barra del inicio: fase 2. Por ahora la barra muestra solo la racha.
+- La celebración al subir de nivel y el nivel y las monedas en la barra del inicio: fase 2 (hecho).
 - La ficha de Play Store y la política de privacidad: R1.
 
 ---
 
 ## Fase 2 · Progreso local
+
+**Estado:** hecha (2026-12-04), en la rama `mejoras/progreso-local`.
 
 **Objetivo:** dar motivos para volver cada día, sin necesidad de cuenta. Todo se guarda en el teléfono.
 
@@ -92,6 +94,8 @@ Reglas para todas las fases:
 | Premio diario | Calendario de 7 días; se reinicia si se salta un día |
 
 **Criterio de terminado:** la lógica de experiencia, monedas y premio diario tiene tests; el progreso sobrevive a cerrar y abrir la app.
+
+**Resultado:** los números (experiencia, monedas y premio diario) están en `docs/sistema/arquitectura.md`, sección "Progreso". Probado en el emulador cerrando y abriendo la app y subiendo al nivel 2. Las partidas jugadas antes de esta versión no dan experiencia: todos empiezan en el nivel 1.
 
 **Limitación conocida:** si se desinstala la app o se cambia de teléfono, este progreso puede perderse. La fase 5 lo resuelve.
 
