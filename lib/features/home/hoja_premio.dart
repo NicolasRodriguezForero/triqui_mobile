@@ -93,12 +93,16 @@ class _HojaPremioState extends State<_HojaPremio> {
             ),
             const SizedBox(height: 10),
           ],
+          // A lo ancho: el día 7 es el premio grande
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5),
-            child: _Dia(
-              dia: 7,
-              reclamado: 7 <= reclamados,
-              hoy: disponible == 7,
+            child: SizedBox(
+              width: double.infinity,
+              child: _Dia(
+                dia: 7,
+                reclamado: 7 <= reclamados,
+                hoy: disponible == 7,
+              ),
             ),
           ),
           const SizedBox(height: 20),
