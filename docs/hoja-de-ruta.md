@@ -17,7 +17,7 @@ Una colección de juegos rápidos para pasar el rato: partidas de 30 segundos a 
 | [0](#fase-0--base) | Base: estructura, interfaz y Triqui con IA | | | Hecha |
 | [1](#fase-1--identidad-visual) | Identidad visual "Juguete 3D" y nombre Focuzzle | 0 | R1 | Hecha |
 | [2](#fase-2--progreso-local) | Perfil, nivel, monedas y premio diario, guardados en el teléfono | 1 | R1 | Hecha |
-| [3](#fase-3--seguridad-base) | Endurecer la app antes de conectarla a internet | | R1 | Pendiente |
+| [3](#fase-3--seguridad-base) | Endurecer la app antes de conectarla a internet | | R1 | En curso |
 | [4](#fase-4--fusión) | Primer juego nuevo: Fusión | 1 | R2 | Pendiente |
 | [5](#fase-5--backend-con-firebase) | Cuentas y progreso en la nube con Firebase | 2, 3 | R3 | Pendiente |
 | [6](#fase-6--más-juegos) | Torre y Memoria | 4 | R4 | Pendiente |
@@ -114,6 +114,14 @@ Reglas para todas las fases:
 | Revisar la copia de seguridad de Android | Decidir qué datos se respaldan (`allowBackup`) |
 
 **Criterio de terminado:** el release compila ofuscado y funciona en el emulador; ninguna dependencia con avisos de versión obsoleta; checklist de esta fase revisado en `docs/publicacion/guia.md`.
+
+**Estado (2026-12-04):** hecho en el código, en la rama `mejoras/seguridad-base`. Solo falta el checklist de firma de apps en Play Console, que lo hace Nicolás (ver `docs/publicacion/guia.md`, sección "Firma de apps de Google Play").
+
+- R8 y ofuscación de Dart: el release ofuscado compila y funciona en el emulador. El arreglo de R8 que hizo falta está en `android/app/proguard-rules.pro`.
+- Dependencias: `google_mobile_ads` 9.2, `audioplayers` 6.8, `flutter_lints` 6, AGP 9.1, Kotlin 2.4 y Gradle 9.3. Se quitó `cupertino_icons`, que no se usaba.
+- Permisos: la app no pide ninguno propio; los de AdMob son los estándar. El tráfico sin cifrar está bloqueado.
+- Copia de seguridad: solo del progreso ([decisión](decisiones/2026-12-04-copia-de-seguridad.md)).
+- Por confirmar en un teléfono: si con `google_mobile_ads` 9 ya no se ve la barra de la app sobre el intersticial.
 
 ---
 
@@ -263,3 +271,4 @@ Cosas que no se hacen en el código.
 - [Estilo Juguete 3D](decisiones/2026-12-02-estilo-juguete-3d.md)
 - [Backend con Firebase](decisiones/2026-12-02-backend-firebase.md)
 - [Anuncios en descansos](decisiones/2026-12-04-anuncios-en-descansos.md)
+- [Copia de seguridad solo del progreso](decisiones/2026-12-04-copia-de-seguridad.md)

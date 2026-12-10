@@ -95,7 +95,7 @@ Capturas de referencia en `docs/capturas/`.
 - **Premio diario:** calendario de 7 días (10, 15, 20, 25, 30, 40 y 80 monedas). Se reclama a mano desde el inicio. Si se salta un día vuelve al día 1, y después del día 7 empieza otro ciclo.
 - **Perfil** (`core/progreso/perfil.dart`): apodo de hasta 16 caracteres ("Jugador" por defecto) y avatar. Se edita tocando la tarjeta del jugador en el inicio.
 - **Dónde se ve:** el inicio muestra monedas, racha, la tarjeta del jugador y el aviso del premio diario. La hoja de resultado muestra la experiencia ganada y una insignia al subir de nivel o completar el reto (con confeti).
-- **Solo en el teléfono:** se pierde si se desinstala la app y se puede manipular. La fase 5 lo pasa a la nube y la fase 8 valida las monedas en el servidor. "Borrar estadísticas" no toca el nivel, las monedas ni el perfil.
+- **Solo en el teléfono:** se guarda en el teléfono y entra en la copia de seguridad de Android (ver [Android](#android)). Sin esa copia se pierde al desinstalar la app, y en cualquier caso se puede manipular. La fase 5 lo pasa a la nube y la fase 8 valida las monedas en el servidor. "Borrar estadísticas" no toca el nivel, las monedas ni el perfil.
 
 ## Anuncios
 
@@ -105,7 +105,7 @@ Capturas de referencia en `docs/capturas/`.
 | `flutter build … --release` | IDs reales de la cuenta |
 | Otra plataforma que no sea Android (y tests) | No se cargan anuncios |
 
-- **Banner** (`shared/widgets/banner_anuncio.dart`): al pie de la partida, adaptativo y a todo el ancho. Su espacio se reserva desde el principio, aunque tarde o no cargue, para que la pantalla no salte y un toque no caiga en otro botón.
+- **Banner** (`shared/widgets/banner_anuncio.dart`): al pie de la partida, adaptativo grande (`getLargeAnchoredAdaptiveBannerAdSize`) y a todo el ancho. Su espacio se reserva desde el principio, aunque tarde o no cargue, para que la pantalla no salte y un toque no caiga en otro botón.
 - **Intersticial** (`core/ads/intersticial.dart`): se precarga al abrir la app y solo sale en un **descanso**: una pausa que inicia la persona y que no tiene nada especial. Hoy los descansos son:
   - tocar "Revancha" (en la hoja de resultado o en la partida);
   - tocar "Otro juego" o volver al inicio desde un juego.
@@ -141,3 +141,8 @@ La versión se define **solo** en `pubspec.yaml` (`version: nombre+código`). Gr
 
 - `applicationId`: `com.gizmodev.triqui`. **No cambiarlo**: Play Store lo trataría como otra app.
 - `namespace` y paquete de `MainActivity`: `com.gizmodev.triqui`.
+- Compilación: AGP 9.1, Kotlin 2.4, Gradle 9.3 y Java 17, como la plantilla de Flutter 3.47.
+- **Release:** R8 minifica, ofusca y quita recursos sin usar (`android/app/build.gradle.kts`). Las reglas propias están en `android/app/proguard-rules.pro`. El código Dart se ofusca aparte (ver `docs/publicacion/guia.md`).
+- **Permisos:** la app no pide ninguno en su manifest. Los que aparecen en el release los añaden AdMob y sus librerías: internet, estado de la red, ID de publicidad, WAKE_LOCK y FOREGROUND_SERVICE (de WorkManager).
+- **Red:** el tráfico sin cifrar (`http://`) está bloqueado (`usesCleartextTraffic="false"`).
+- **Copia de seguridad:** Android respalda solo `FlutterSharedPreferences.xml`, es decir, todo lo de [Datos guardados](#datos-guardados-shared_preferences). Se recupera al reinstalar o al pasar a otro teléfono con la misma cuenta de Google. Reglas en `res/xml/reglas_copia.xml` (Android 12 o más) y `res/xml/copia_respaldo.xml` (Android 11 o menos). Ver la [decisión](../decisiones/2026-12-04-copia-de-seguridad.md).

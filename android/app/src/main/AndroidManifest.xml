@@ -2,7 +2,11 @@
     <application
         android:label="Focuzzle"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/copia_respaldo"
+        android:dataExtractionRules="@xml/reglas_copia"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
