@@ -105,7 +105,7 @@ Capturas de referencia en `docs/capturas/`.
 | `flutter build … --release` | IDs reales de la cuenta |
 | Otra plataforma que no sea Android (y tests) | No se cargan anuncios |
 
-- **Banner** (`shared/widgets/banner_anuncio.dart`): al pie de la partida, adaptativo grande (`getLargeAnchoredAdaptiveBannerAdSize`) y a todo el ancho. Su espacio se reserva desde el principio, aunque tarde o no cargue, para que la pantalla no salte y un toque no caiga en otro botón.
+- **Banner** (`shared/widgets/banner_anuncio.dart`): al pie de la partida, adaptativo grande (`getLargeAnchoredAdaptiveBannerAdSize`) y a todo el ancho. Es el tamaño que recomienda AdMob 9 (el adaptativo normal quedó obsoleto); su alto nunca pasa del 15 % de la pantalla y el tablero se encoge para dejarle sitio (probado hasta 360×640 dp). Su espacio se reserva desde el principio, aunque tarde o no cargue, para que la pantalla no salte y un toque no caiga en otro botón.
 - **Intersticial** (`core/ads/intersticial.dart`): se precarga al abrir la app y solo sale en un **descanso**: una pausa que inicia la persona y que no tiene nada especial. Hoy los descansos son:
   - tocar "Revancha" (en la hoja de resultado o en la partida);
   - tocar "Otro juego" o volver al inicio desde un juego.

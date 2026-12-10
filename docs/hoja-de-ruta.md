@@ -2,7 +2,7 @@
 
 Qué se va a construir en la app, en qué orden, cuándo se da por terminada cada fase y cuándo sale cada versión a Play Store.
 
-Actualizado: 2026-12-04
+Actualizado: 2026-12-10
 
 ## Visión
 
@@ -17,7 +17,7 @@ Una colección de juegos rápidos para pasar el rato: partidas de 30 segundos a 
 | [0](#fase-0--base) | Base: estructura, interfaz y Triqui con IA | | | Hecha |
 | [1](#fase-1--identidad-visual) | Identidad visual "Juguete 3D" y nombre Focuzzle | 0 | R1 | Hecha |
 | [2](#fase-2--progreso-local) | Perfil, nivel, monedas y premio diario, guardados en el teléfono | 1 | R1 | Hecha |
-| [3](#fase-3--seguridad-base) | Endurecer la app antes de conectarla a internet | | R1 | En curso |
+| [3](#fase-3--seguridad-base) | Endurecer la app antes de conectarla a internet | | R1 | Hecha (falta revisar la firma en Play Console) |
 | [4](#fase-4--fusión) | Primer juego nuevo: Fusión | 1 | R2 | Pendiente |
 | [5](#fase-5--backend-con-firebase) | Cuentas y progreso en la nube con Firebase | 2, 3 | R3 | Pendiente |
 | [6](#fase-6--más-juegos) | Torre y Memoria | 4 | R4 | Pendiente |
@@ -115,7 +115,7 @@ Reglas para todas las fases:
 
 **Criterio de terminado:** el release compila ofuscado y funciona en el emulador; ninguna dependencia con avisos de versión obsoleta; checklist de esta fase revisado en `docs/publicacion/guia.md`.
 
-**Estado (2026-12-04):** hecho en el código, en la rama `mejoras/seguridad-base`. Solo falta el checklist de firma de apps en Play Console, que lo hace Nicolás (ver `docs/publicacion/guia.md`, sección "Firma de apps de Google Play").
+**Estado (2026-12-10):** hecho en el código y fusionado con `main`. Solo falta el checklist de firma de apps en Play Console, que lo hace Nicolás (ver `docs/publicacion/guia.md`, sección "Firma de apps de Google Play").
 
 - R8 y ofuscación de Dart: el release ofuscado compila y funciona en el emulador. El arreglo de R8 que hizo falta está en `android/app/proguard-rules.pro`.
 - Dependencias: `google_mobile_ads` 9.2, `audioplayers` 6.8, `flutter_lints` 6, AGP 9.1, Kotlin 2.4 y Gradle 9.3. Se quitó `cupertino_icons`, que no se usaba.
@@ -258,7 +258,8 @@ Cosas que no se hacen en el código.
 
 | Pendiente | Quién | Cuándo |
 | --- | --- | --- |
-| Verificar "Focuzzle" en Play Store y en el registro de marcas (SIC, OMPI); registrar la marca si se quiere proteger | Nicolás | Antes del R1 |
+| Verificar "Focuzzle" en Play Store y en el registro de marcas (SIC, OMPI) | Nicolás | Hecho (2026-12-10): no existe |
+| Registrar la marca Focuzzle, si se quiere proteger | Nicolás | Opcional |
 | Cambiar el nombre de la ficha a "Focuzzle" en Play Console | Nicolás | Al publicar el R1 |
 | Poner la URL de la política de privacidad en Play Console: `https://gizmodev-legal.vercel.app/privacidad` | Nicolás | Ya |
 | Volver a publicar la política (ver `docs/publicacion/guia.md`) | Quien la cambie | Cada vez que cambie |
