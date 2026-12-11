@@ -2,7 +2,9 @@
 
 Qué se va a construir en la app, en qué orden, cuándo se da por terminada cada fase y cuándo sale cada versión a Play Store.
 
-Actualizado: 2026-12-10
+Actualizado: 2026-12-11
+
+El seguimiento día a día (tareas, estados y fechas) está en Jira, proyecto **Focuzzle (FCZ)** en `niquimiqui.atlassian.net`. Este documento guarda el porqué y el orden; las fechas de aquí y de Jira deben coincidir.
 
 ## Visión
 
@@ -18,7 +20,8 @@ Una colección de juegos rápidos para pasar el rato: partidas de 30 segundos a 
 | [1](#fase-1--identidad-visual) | Identidad visual "Juguete 3D" y nombre Focuzzle | 0 | R1 | Hecha |
 | [2](#fase-2--progreso-local) | Perfil, nivel, monedas y premio diario, guardados en el teléfono | 1 | R1 | Hecha |
 | [3](#fase-3--seguridad-base) | Endurecer la app antes de conectarla a internet | | R1 | Hecha (falta revisar la firma en Play Console) |
-| [4](#fase-4--fusión) | Primer juego nuevo: Fusión | 1 | R2 | Pendiente |
+| [4a](#fase-4a--portada-y-sonidos) | Portada de entrada y sonidos modernos | 1 | R2 | Pendiente |
+| [4](#fase-4--fusión) | Primer juego nuevo: Fusión | 4a | R2 | Pendiente |
 | [5](#fase-5--backend-con-firebase) | Cuentas y progreso en la nube con Firebase | 2, 3 | R3 | Pendiente |
 | [6](#fase-6--más-juegos) | Torre y Memoria | 4 | R4 | Pendiente |
 | [7](#fase-7--competencia) | Ranking, logros y puntajes validados en el servidor | 5 | R5 | Pendiente |
@@ -125,6 +128,22 @@ Reglas para todas las fases:
 
 ---
 
+## Fase 4a · Portada y sonidos
+
+**Objetivo:** que abrir la app se sienta como entrar a un juego y que suene moderno. Hoy la app entra directo al inicio (solo está la pantalla de arranque nativa de Android) y usa 3 sonidos básicos (`click`, `victory`, `draw`) con un solo reproductor.
+
+Va antes de Fusión para que Fusión ya use el paquete de sonidos nuevo.
+
+| Tarea | Detalle |
+| --- | --- |
+| Portada | Pantalla animada con el logo y un botón "Jugar" antes del inicio; rápida, sin alargar el arranque |
+| Paquete de sonidos | Reemplazar los 3 actuales y añadir colocar ficha, perder, subir de nivel, premio diario y monedas; mismo estilo y licencia libre para uso comercial (anotar fuente y licencia) |
+| Reproductor | Que varios sonidos puedan sonar a la vez sin cortarse; documentarlo en `docs/sistema/` |
+
+**Criterio de terminado:** al abrir la app se ve la portada antes del inicio; todos los eventos usan los sonidos nuevos; el interruptor de sonido de Ajustes sigue funcionando; probado en el emulador y en un teléfono.
+
+---
+
 ## Fase 4 · Fusión
 
 **Objetivo:** primer juego nuevo, para que la app sea de verdad una colección.
@@ -225,15 +244,21 @@ Reglas para todas las fases:
 
 El nombre del release en Play Console (1.3) y el `versionName` de la app (1.2) no coincidían. Desde el R1 se usa el mismo número en los dos: el R1 es `1.4.0+4` y el release de Play Console se llama "1.4.0". Cada release sube el número después del `+` en uno.
 
-| Release | Versión | Sale cuando terminen | Qué estrena | Cuidados especiales |
-| --- | --- | --- | --- | --- |
-| R1 | 1.4.0 | Fases 1, 2 y 3 | Imagen y nombre nuevos, perfil, nivel, monedas, premio diario, Triqui contra la IA | Cambiar nombre, icono, capturas y descripción de la ficha; política de privacidad actualizada |
-| R2 | 1.5.0 | Fase 4 | Fusión | Capturas nuevas |
-| R3 | 2.0.0 | Fase 5 | Cuentas y progreso en la nube | El más delicado: formulario de "Seguridad de los datos", política de privacidad, borrado de cuenta, proyecto de Firebase de producción. Prueba cerrada más larga |
-| R4 | 2.1.0 | Fase 6 | Torre y Memoria | |
-| R5 | 2.2.0 | Fase 7 | Ranking y logros | Probar que los puntajes falsos se rechazan en producción |
-| R6 | 2.3.0 | Fase 8 | Tienda y anuncio con recompensa | Bloque de anuncio con recompensa creado en AdMob; política de privacidad si cambia |
-| R7 en adelante | 2.4.0, 2.5.0… | Cada juego de la fase 9 | Un juego nuevo por release | |
+| Release | Versión | Sale cuando terminen | Qué estrena | Trabajo | Al 100 % en producción | Cuidados especiales |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1 | 1.4.0 | Fases 1, 2 y 3 | Imagen y nombre nuevos, perfil, nivel, monedas, premio diario, Triqui contra la IA | Pendientes hasta 2026-12-18 | 2026-12-28 | Cambiar nombre, icono, capturas y descripción de la ficha; política de privacidad actualizada |
+| R2 | 1.5.0 | Fases 4a y 4 | Portada, sonidos nuevos y Fusión | 2027-01-04 → 2027-02-05 | 2027-02-12 | Capturas nuevas |
+| R3 | 2.0.0 | Fase 5 | Cuentas y progreso en la nube | 2027-02-15 → 2027-04-09 | 2027-04-30 | El más delicado: formulario de "Seguridad de los datos", política de privacidad, borrado de cuenta, proyecto de Firebase de producción. Prueba cerrada de 2 semanas |
+| R4 | 2.1.0 | Fase 6 | Torre y Memoria | 2027-05-03 → 2027-05-28 | 2027-06-04 | |
+| R5 | 2.2.0 | Fase 7 | Ranking y logros | 2027-06-07 → 2027-07-02 | 2027-07-09 | Probar que los puntajes falsos se rechazan en producción |
+| R6 | 2.3.0 | Fase 8 | Tienda y anuncio con recompensa | 2027-07-12 → 2027-08-13 | 2027-08-20 | Bloque de anuncio con recompensa creado en AdMob; política de privacidad si cambia |
+| R7 | 2.4.0 | Fase 9 | Reflejos | 2027-08-23 → 2027-09-03 | 2027-09-10 | |
+| R8 | 2.5.0 | Fase 9 | 4 en línea y partida rápida aleatoria | 2027-09-13 → 2027-10-01 | 2027-10-08 | |
+| R9 | 2.6.0 | Fase 9 | Campo minado | 2027-10-11 → 2027-10-29 | 2027-11-05 | |
+| R10 | 2.7.0 | Fase 9 | Culebrita | 2027-11-08 → 2027-11-26 | 2027-12-03 | |
+| R11 | 2.8.0 | Fase 9 | Palabra del día | 2028-01-10 → 2028-01-28 | 2028-02-04 | |
+
+Las fechas son estimaciones (2026-12-11) para una persona a medio tiempo. Dejan libres del 2026-12-24 al 2027-01-03 y diciembre de 2027, y una semana por release para revisión de Play Store y lanzamiento escalonado. Si una fase se atrasa, se mueven las siguientes en Jira y aquí.
 
 Se puede sacar un release de corrección (por ejemplo 1.4.1) en cualquier momento si aparece un error importante.
 
